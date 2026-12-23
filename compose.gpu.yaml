@@ -1,0 +1,14 @@
+# NVIDIA GPU override. Requires the NVIDIA Container Toolkit.
+# Usage: docker compose -f compose.yaml -f compose.gpu.yaml run --rm cli
+services:
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda
+    environment:
+      LLAMA_ARG_N_GPU_LAYERS: "99"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
