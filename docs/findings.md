@@ -40,3 +40,18 @@ so the cheap metric did flag the collapse.
 
 The early hops show the intended effect, and specific mutations (a dog called
 Red Paws, a baker-hating handyman) are the kind of thing we want more of.
+
+## Prompt version 2 (results pending)
+
+Changes aimed at causes 1-3 above:
+
+- `recall` asks for the news as believed, is no longer in character, gets no
+  names of speaker or listener, and includes one unrelated example.
+- `tell` asks for a fresh retelling about the events only.
+- Traits are framed as a bias on the facts.
+
+Scenario, mishear rate and temperatures are unchanged. `meta.json` now records
+`prompt_version` (absent means 1).
+
+Watch for: the example leaking into rumors (geese, vicar, library), memories
+staying too faithful, and whether personalities still show.

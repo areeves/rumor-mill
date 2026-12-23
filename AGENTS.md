@@ -24,7 +24,8 @@ distorts. Success means amusing, traceable drift, not accuracy.
 
 Iteration 1: a single chain of 20 characters, two model calls per hop
 (tell, recall). It has run end to end with a real model. The result collapses
-into mood narration around hop 7. See `docs/findings.md`.
+into mood narration around hop 7 with prompt version 1. Prompt version 2 aims to
+fix that; its results are not yet recorded. See `docs/findings.md`.
 
 ## Workflow
 
@@ -75,18 +76,16 @@ topologies. `Version.similarity` compares with the original event.
 
 ## Next steps
 
-Fix drift quality before adding features. Change one thing at a time and
-compare with the same seed, over several seeds.
+Judge prompt version 2 first: rerun with seed 1588420454 and a few others, and
+record how many hops the core facts survive and whether narration returns. A new
+prompt changes the model's output, so a shared seed only matches the setup.
 
-1. Rewrite `recall` to ask for the news itself, as believed ("who did what"),
-   with no mention of speaker, listener or feelings. Consider one or two
-   examples in the prompt.
-2. Have `tell` pass on the news only, in fresh words.
-3. Express traits as a bias on facts (Ned makes things bigger), not as
-   personality to perform.
-4. Optionally have code reject and retry a memory that mentions the speaker or
-   listener by name (careful: they may legitimately enter the rumor).
-5. Maybe lower the recall temperature. Also try a base or lightly tuned model.
+If drift is still poor, try one of these at a time:
+
+1. Have code reject and retry a memory that reads as narration.
+2. Reword scenario traits as biases on facts.
+3. Lower the recall temperature (0.7).
+4. Try a base or lightly tuned model.
 
 Then, the fuller town version:
 
