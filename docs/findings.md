@@ -153,4 +153,49 @@ Seed 664063523.
 This strengthens recommendations 1 and 2 across a second seed. Stripping names
 will also remove a source of new actors, so watch whether rumors get duller.
 
+## Listener name removed from what is heard
+
+A leading "Name," is stripped before mishearing. Prompts stay at version 3 and
+the settings match runs 004 and 005, using the same two seeds. The output still
+differs from the first hop, so these are not exact A/B pairs.
+
+| Run | Seed | `told` opens "Name," | Memory names its listener | Near-copy hops |
+| --- | --- | --- | --- | --- |
+| 004 (before) | 1588420454 | 6 of 19 | 3 | 8 |
+| 005 (before) | 664063523 | 12 of 19 | 6 | 6 |
+| 006 (after) | 1588420454 | 5 of 19 | 0 | 4 |
+| 007 (after) | 664063523 | 9 of 19 | 0 | 2 |
+
+"Near-copy" means the word sequence is at least 90% like the previous memory
+(Python `difflib`). Speakers still address the listener; `told` keeps it.
+
+## Run 006: name removed, seed 1588420454
+
+Data: [`runs/006-missing-pie-strip-name/`](runs/006-missing-pie-strip-name/).
+
+- **Best mutation:** at hop 4 "dog" is misheard, so the mayor becomes the thief
+  and keeps the dog's jaws and tail. The baker gets a snout.
+- "Marta" is misheard at hop 3 and replaced by a librarian, who lasts to the end.
+- A clockmaker's drawer and ledger arrive (hops 7-10), then the ghost of the
+  town's first mayor (hop 12). The thief ends up as the clockmaker's shadow.
+- The mayor, pie and red paws last all 19 hops.
+- **Still copying:** hops 15-19 tell essentially the same story.
+
+## Run 007: name removed, seed 664063523
+
+Data:
+[`runs/007-missing-pie-strip-name-new-seed/`](runs/007-missing-pie-strip-name-new-seed/).
+
+- A new resident appears at hop 4 as a suspect and dominates from then on.
+- **Best mutation:** "cherry" is misheard at hop 10 and guessed as "the clock",
+  so the story turns into a stolen clock and a silent clock tower.
+- The dog lasts all 19 hops; the mayor is gone at hop 1 and the pie after hop 1.
+- **Still copying:** sentences are duplicated (hops 6-7) and hops 8-14 change
+  only a few details at a time.
+
+**Verdict:** no listener entered a rumor in either run, and new actors still
+appeared (librarian, new resident, clockmaker), so the worry about duller rumors
+did not show up in these two runs. Memories still average about 51 words, and
+recommendation 2 (compression) is next.
+
 **Next:** see the recommendations in [AGENTS.md](../AGENTS.md).
