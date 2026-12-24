@@ -1,0 +1,46 @@
+import random
+from pathlib import Path
+
+from rumor_mill.llm import clean
+from rumor_mill.noise import mishear, similarity
+from rumor_mill.scenario import load_scenario
+from rumor_mill.simulation import simulate
+from rumor_mill.topology import chain
+
+SCENARIO = Path(__file__).parent.parent / "scenarios" / "missing_pie.yaml"
+
+
+class FakeLLM:
+    def __init__(self):
+        self.prompts = []
+
+    def complete(self, system, user, *, temperature):
+        self.prompts.append(system + user)
+        return f"reply {len(self.prompts)}"
+
+
+def run_chain():
+    town = load_scenario(SCENARIO)
+    llm = FakeLLM()
+    versions = list(simulate(town, llm, chain(town.characters), rng=random.Random(1)))
+    return town, llm, versions
+
+
+def test_chain_reaches_everyone_and_links_parents():
+    town, llm, versions = run_chain()
+    assert [v.holder for v in versions] == [c.name for c in town.characters]
+    assert [v.parent_id for v in versions] == [None, *range(len(town.characters) - 1)]
+    assert len(llm.prompts) == 2 * (len(town.characters) - 1)
+
+
+def test_only_the_witness_sees_the_original():
+    town, llm, _ = run_chain()
+    assert [i for i, p in enumerate(llm.prompts) if town.event in p] == [0]
+
+
+def test_noise_and_cleanup():
+    assert mishear("a b c", 0, random.Random(1)) == "a b c"
+    assert mishear("a b c", 1, random.Random(1)) == "..."
+    assert similarity("The pie!", "the pie") == 1
+    assert similarity("pie", "goat") == 0
+    assert clean('<think>hmm</think>\n "Hello\nthere" ') == "Hello there"
