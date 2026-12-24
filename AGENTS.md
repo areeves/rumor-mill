@@ -28,7 +28,7 @@ distorts. Success means amusing, traceable drift, not accuracy.
 
 Iteration 1 works: a single chain of 20 characters, two model calls per hop
 (tell, recall). The code is at prompt version 3, which arrived in PR #5 along
-with run 004. If #5 is still open, `main` is at version 2.
+with runs 004 and 005. If #5 is still open, `main` is at version 2.
 
 | Run | Prompt | Outcome |
 | --- | --- | --- |
@@ -36,9 +36,11 @@ with run 004. If #5 is still open, `main` is at version 2.
 | 002 | 2 | Stayed on events; names lost at once; became a forest fable |
 | 003 | 2 | Same ending; the prompt's example leaked into the rumor |
 | 004 | 3 | Actors and objects last; heavy copying; listener names intrude |
+| 005 | 3 | Same strengths and problems; names open 12 of 19 retellings |
 
 Each row is a single run, so read the comparisons as indications, not proof.
-Runs 001, 002 and 004 share seed 1588420454; 003 used 1460633820.
+Runs 001, 002 and 004 share seed 1588420454; 003 used 1460633820 and 005 used
+664063523.
 
 ## Recommendations
 
@@ -46,7 +48,8 @@ In order. Each is its own PR, so its effect can be seen separately.
 
 1. **Strip a leading "Name," from what the speaker says** before mishearing.
    *Why:* speakers open with "Bert, ...", and `recall` then treats Bert as part
-   of the story (6 of 19 hops in run 004). *Where:* `simulation.py`, using the
+   of the story (retellings open this way in 6 of 19 hops in run 004 and 12 of
+19 in run 005). *Where:* `simulation.py`, using the
    listener's name, with a test. Consider keeping the raw `told` in the log.
 2. **Force compression:** cap each memory at about 30 words, enforced in code.
    *Why:* several hops copy the memory almost verbatim and a duplicated sentence

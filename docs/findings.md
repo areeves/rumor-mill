@@ -137,4 +137,20 @@ ends with a suspect stealing a cherry from another.
   suspects". This one is arguably a feature.
 - A literal "..." from mishearing reached a memory at hop 9.
 
+## Run 005: prompt version 3, random seed
+
+Data: [`runs/005-missing-pie-v3-new-seed/`](runs/005-missing-pie-v3-new-seed/).
+Seed 664063523.
+
+- The dog and the cherry last all 19 hops; pie to hop 14, the mayor only to 5.
+- **Exaggeration works:** Felix turns it into three pies eaten in a row, and the
+  number survives to the end. Mabel's paw print turns ghostly.
+- **Listener names dominate.** 12 of 19 retellings open with the listener's name.
+  Marta becomes Bert at hop 1, and at hop 6 "Greta, the mayor's dog stole..."
+  loses "dog" to mishearing, so Greta becomes the thief.
+- **Copying again:** hops 16-19 are nearly identical.
+
+This strengthens recommendations 1 and 2 across a second seed. Stripping names
+will also remove a source of new actors, so watch whether rumors get duller.
+
 **Next:** see the recommendations in [AGENTS.md](../AGENTS.md).
