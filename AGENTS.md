@@ -23,10 +23,10 @@ distorts. Success means amusing, traceable drift, not accuracy.
 ## Current state
 
 Iteration 1: a single chain of 20 characters, two model calls per hop
-(tell, recall). It has run end to end with a real model. The result collapses
-into mood narration around hop 7 with prompt version 1. Prompt version 2 fixed
-that in two runs, but the town drops out and both stories end in mystical
-scenery. The prompt example leaked into one run. See `docs/findings.md`.
+(tell, recall). Runs 001-003 are in `docs/runs/`. Prompt version 1 collapsed into
+narration about listeners. Version 2 fixed that but lost the town, ending in
+mystical scenery, and its example leaked. Version 3 targets those and has **not
+yet been run** with a real model. See `docs/findings.md`.
 
 ## Workflow
 
@@ -77,15 +77,13 @@ topologies. `Version.similarity` compares with the original event.
 
 ## Next steps
 
-Keep the gossip anchored in the town. Change one thing at a time and compare
-over several seeds.
+Judge prompt version 3 first, over at least two seeds including 1588420454.
+Then change one thing at a time:
 
-1. Remove or vary the `recall` example, and strip a leading "News:".
-2. Require someone to do something: keep named people and concrete actions in
-   both prompts (names may be swapped, never dropped).
-3. Track named entities per version in place of word overlap.
-4. Reword scenario traits as biases on facts.
-5. Try a base or lightly tuned model.
+1. Track named entities per version in place of word overlap.
+2. Reword scenario traits as biases on facts.
+3. Have code reject and retry a memory with no named actor.
+4. Try a higher mishear rate, or a base or lightly tuned model.
 
 Then, the fuller town version:
 

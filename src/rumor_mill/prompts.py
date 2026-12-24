@@ -1,12 +1,21 @@
 """Prompts for the two halves of a hop. Bump VERSION when the wording changes.
 
-Both keep the model on the *events*. Version 1 asked the listener for a sentence
-in character and got narration about the listener (see docs/findings.md).
+See docs/findings.md for what went wrong before. Version 1 narrated the listener.
+Version 2 lost the town, and its worked example leaked into a rumor, so there is
+deliberately no example here.
 """
 
 from .models import Character
 
-VERSION = 2
+VERSION = 3
+
+
+# Shared by both prompts: what keeps a rumor about someone doing something.
+ANCHOR = (
+    "It is gossip about people in this small town. Always say who did what. "
+    "Keep people and places: you may mix up or swap who or where, but never drop "
+    'them or blur them into words like "someone", "creatures" or "a force". '
+)
 
 
 def tell(speaker: Character, listener: Character, memory: str) -> tuple[str, str]:
@@ -14,8 +23,9 @@ def tell(speaker: Character, listener: Character, memory: str) -> tuple[str, str
         f"You are {speaker.name}, passing on town gossip. "
         f"Your bias: {speaker.traits}\n"
         "Say what happened, retold in fresh words, with your bias bending a detail "
-        "of the events. Talk only about the events: not about yourself, your "
-        "listener, or how anyone feels about the news. "
+        "of the events. " + ANCHOR +
+        "Talk only about the events: not about yourself, your listener, or how "
+        "anyone feels about the news. "
         "Reply with only the words you say, in at most two sentences. "
         "Do not add warnings or say that you are unsure."
     )
@@ -27,15 +37,11 @@ def recall(speaker: Character, listener: Character, heard: str) -> tuple[str, st
     system = (
         "You turn gossip into the news as one listener now believes it.\n"
         f"The listener's bias: {listener.traits}\n"
-        "Write one or two plain sentences saying who did what. Let the bias change "
-        "a detail of the events. If something is missing, guess and state the guess "
-        "as fact.\n"
+        "Write one or two plain sentences. Let the bias change a detail of the "
+        "events. " + ANCHOR +
+        "If something is missing, guess and state the guess as fact.\n"
         "Never mention the listener, the person talking, anyone's reaction, or that "
-        "anything was said or heard.\n\n"
-        "Example\n"
-        "Bias: makes everything bigger.\n"
-        'Gossip: "I hear the vicar\'s goose got into the library!"\n'
-        "News: A whole flock of the vicar's geese wrecked the library."
+        "anything was said or heard. Start directly with the news, with no label."
     )
-    user = f'Gossip: "{heard}"\nNews:'
+    user = f'Gossip: "{heard}"'
     return system, user

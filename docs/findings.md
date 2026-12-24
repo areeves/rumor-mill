@@ -106,3 +106,15 @@ Seed 1460633820.
 - **Output bug:** the last memory starts with "News:", copied from the prompt.
 
 Across runs 002 and 003, both end in mystical scenery with the town gone.
+
+## Prompt version 3 (not yet run)
+
+- Removed the `recall` example and the trailing "News:" cue; a leading "News:"
+  is also stripped from output.
+- Both prompts require who did what, and allow people and places to be swapped
+  but not dropped.
+
+Scenario, mishear rate and temperatures are unchanged. To check: do named people
+last past hop 3, does anyone still do something at hop 19, and does the model
+copy the banned words ("someone", "creatures", "a force") from the prompt? Also
+watch for rumors turning repetitive now that names must be kept.
