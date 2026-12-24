@@ -1,0 +1,44 @@
+services:
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:${LLAMA_TAG:-server}
+    command:
+      - -hf
+      - ${MODEL_REPO:-Qwen/Qwen3-4B-GGUF}:${MODEL_QUANT:-Q4_K_M}
+      - --ctx-size
+      - "4096"
+      - --parallel
+      - "1"
+      - --jinja
+    environment:
+      # Keep downloaded weights in the volume, whichever cache this build uses.
+      LLAMA_CACHE: /models
+      HF_HOME: /models
+    volumes:
+      - models:/models
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      # The first start downloads the model (a few GB).
+      start_period: 60m
+
+  cli:
+    build: .
+    image: rumor-mill-cli
+    # Rebuild on each run so code edits take effect (cached when unchanged).
+    pull_policy: build
+    profiles: ["cli"]
+    user: "${RUN_UID:-1000}:${RUN_GID:-1000}"
+    depends_on:
+      llm:
+        condition: service_healthy
+    environment:
+      RUMOR_LLM_BASE_URL: http://llm:8080/v1
+      RUMOR_LLM_MODEL: ${MODEL_REPO:-Qwen/Qwen3-4B-GGUF}
+    volumes:
+      - ./runs:/app/runs
+      - ./scenarios:/app/scenarios:ro
+
+volumes:
+  models:
