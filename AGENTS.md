@@ -25,8 +25,8 @@ distorts. Success means amusing, traceable drift, not accuracy.
 Iteration 1: a single chain of 20 characters, two model calls per hop
 (tell, recall). It has run end to end with a real model. The result collapses
 into mood narration around hop 7 with prompt version 1. Prompt version 2 fixed
-that in one run, but names and places are lost within a hop or two and the story
-turns into a forest fable. See `docs/findings.md`.
+that in two runs, but the town drops out and both stories end in mystical
+scenery. The prompt example leaked into one run. See `docs/findings.md`.
 
 ## Workflow
 
@@ -80,10 +80,10 @@ topologies. `Version.similarity` compares with the original event.
 Keep the gossip anchored in the town. Change one thing at a time and compare
 over several seeds.
 
-1. Tell `recall` and `tell` to keep names of people and places (or swap them,
-   never drop them), and say this is gossip about the town.
-2. Track named entities per version in place of word overlap.
-3. Try mishear 0.1 to 0.15, which may break up the verbatim stretches.
+1. Remove or vary the `recall` example, and strip a leading "News:".
+2. Require someone to do something: keep named people and concrete actions in
+   both prompts (names may be swapped, never dropped).
+3. Track named entities per version in place of word overlap.
 4. Reword scenario traits as biases on facts.
 5. Try a base or lightly tuned model.
 

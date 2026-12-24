@@ -87,3 +87,22 @@ and the prompt's example (geese, vicar) did not leak.
 
 **Revised view on mishearing:** it matters here. With the recall prompt guessing
 at gaps, a single lost word ("pie") redirected the whole story.
+
+## Run 003: prompt version 2, random seed
+
+Data: [`runs/003-missing-pie-v2-new-seed/`](runs/003-missing-pie-v2-new-seed/).
+Seed 1460633820.
+
+- **Better start:** Marta, the mayor and Tuesday last to hop 3 (run 002 lost the
+  names at hop 1).
+- **Pie to cherry again:** "pie" is misheard around hop 3 and not recovered.
+- **The prompt example leaked.** Geese appear at hop 5, in Felix's memory, with
+  nothing about them in what he was told. The `recall` example is "a whole flock
+  of the vicar's geese", and Felix exaggerates numbers. They last to hop 8.
+- **Best mutation:** Ines (romance) gives the thieving geese a romance with the
+  dog, and Jasper turns the geese into goats.
+- **Dead end:** from hop 11 the actors become "a group of animals", then an
+  unnamed ancient force. With nobody doing anything, it never recovers.
+- **Output bug:** the last memory starts with "News:", copied from the prompt.
+
+Across runs 002 and 003, both end in mystical scenery with the town gone.
