@@ -16,6 +16,27 @@ def strip_address(text: str, name: str) -> str:
     return rest[0].upper() + rest[1:]
 
 
+def compress(text: str, max_words: int) -> str:
+    """Cut `text` to at most `max_words`, ending as cleanly as possible.
+
+    Keeps whole sentences. If even the first is too long, cuts it at its last
+    comma or semicolon within the limit, or failing that between words.
+    """
+    if len(text.split()) <= max_words:
+        return text
+    kept: list[str] = []
+    # A "..." is a gap from mishearing, not the end of a sentence.
+    for sentence in re.split(r"(?:(?<=[!?])|(?<=(?<!\.\.)\.)|(?<=[.!?]\"))\s+", text):
+        if len(" ".join([*kept, sentence]).split()) > max_words:
+            break
+        kept.append(sentence)
+    if kept:
+        return " ".join(kept)
+    head = " ".join(text.split()[:max_words])
+    clause = re.match(r".*[,;]", head)
+    return (clause.group() if clause else head).rstrip(",;:") + "."
+
+
 def simulate(
     scenario: Scenario,
     llm: LLM,
@@ -25,10 +46,13 @@ def simulate(
     mishear_rate: float = 0.0,
     tell_temperature: float = 0.9,
     recall_temperature: float = 0.7,
+    memory_words: int = prompts.MEMORY_WORDS,
 ) -> Iterator[Version]:
     """Yield each new memory as it forms, starting with the witness's.
 
     A speaker must already hold a version; a later one replaces an earlier one.
+    Each listener keeps at most `memory_words` words. The witness's memory is the
+    event itself and is not cut.
     """
     origin = Version(id=0, parent_id=None, holder=scenario.characters[0].name, text=scenario.event)
     memories = {origin.holder: origin}
@@ -40,9 +64,11 @@ def simulate(
             *prompts.tell(speaker, listener, parent.text), temperature=tell_temperature
         )
         heard = mishear(strip_address(told, listener.name), mishear_rate, rng)
-        text = llm.complete(
-            *prompts.recall(speaker, listener, heard), temperature=recall_temperature
+        recalled = llm.complete(
+            *prompts.recall(speaker, listener, heard, memory_words),
+            temperature=recall_temperature,
         )
+        text = compress(recalled, memory_words)
         version = Version(
             id=version_id,
             parent_id=parent.id,
@@ -50,6 +76,7 @@ def simulate(
             text=text,
             told=told,
             heard=heard,
+            recalled=recalled,
             similarity=similarity(scenario.event, text),
         )
         memories[listener.name] = version

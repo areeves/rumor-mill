@@ -12,6 +12,8 @@ def show_version(console: Console, v: Version, *, verbose: bool = False) -> None
     console.print(f"\n[bold]{v.id}. {escape(v.holder)}[/] [dim]overlap {v.similarity:.0%}[/]")
     if verbose:
         console.print(f"[dim]told:  {escape(v.told or '')}\nheard: {escape(v.heard or '')}[/]")
+    if verbose and v.recalled and v.recalled != v.text:
+        console.print(f"[dim]before cut: {escape(v.recalled)}[/]")
     console.print(escape(v.text))
 
 

@@ -5,7 +5,7 @@ from rumor_mill import prompts
 from rumor_mill.llm import clean
 from rumor_mill.noise import mishear, similarity
 from rumor_mill.scenario import load_scenario
-from rumor_mill.simulation import simulate, strip_address
+from rumor_mill.simulation import compress, simulate, strip_address
 from rumor_mill.topology import chain
 
 SCENARIO = Path(__file__).parent.parent / "scenarios" / "missing_pie.yaml"
@@ -70,3 +70,33 @@ def test_leading_address_is_not_heard():
     version = list(simulate(town, Addressing(), pairs, rng=random.Random(1)))[1]
     assert version.told == "Bert, the pie is gone."
     assert version.heard == "The pie is gone."
+
+
+def test_compress_ends_cleanly():
+    assert compress("A dog ran. It hid.", 5) == "A dog ran. It hid."
+    assert compress("A dog ran. It hid well.", 5) == "A dog ran."
+    assert compress("A dog ran, then it hid well.", 5) == "A dog ran."
+    assert compress("one two three four", 3) == "one two three."
+    assert compress('He said "run!" Then he hid.', 4) == 'He said "run!"'
+    # A gap from mishearing does not end a sentence.
+    assert compress("The dog took a... red pie, and left.", 6) == "The dog took a... red pie."
+
+
+def test_only_the_capped_memory_is_carried_forward():
+    class Rambling:
+        def __init__(self):
+            self.prompts = []
+
+        def complete(self, system, user, *, temperature):
+            self.prompts.append(user)
+            return "The dog ran. The mayor followed it home."
+
+    town = load_scenario(SCENARIO)
+    llm = Rambling()
+    pairs = list(chain(town.characters))[:2]
+    versions = list(simulate(town, llm, pairs, rng=random.Random(1), memory_words=3))
+    assert versions[0].text == town.event
+    assert versions[1].text == "The dog ran."
+    assert versions[1].recalled == "The dog ran. The mayor followed it home."
+    # The second speaker is prompted with the cut memory only.
+    assert llm.prompts[2].endswith("this news: The dog ran.")

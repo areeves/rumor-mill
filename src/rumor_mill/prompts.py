@@ -7,7 +7,10 @@ deliberately no example here.
 
 from .models import Character
 
-VERSION = 3
+VERSION = 4
+
+# Longest memory a listener keeps. Asked for here, enforced in simulation.py.
+MEMORY_WORDS = 30
 
 
 # Shared by both prompts: what keeps a rumor about someone doing something.
@@ -33,12 +36,15 @@ def tell(speaker: Character, listener: Character, memory: str) -> tuple[str, str
     return system, user
 
 
-def recall(speaker: Character, listener: Character, heard: str) -> tuple[str, str]:
+def recall(
+    speaker: Character, listener: Character, heard: str, max_words: int = MEMORY_WORDS
+) -> tuple[str, str]:
     system = (
         "You turn gossip into the news as one listener now believes it.\n"
         f"The listener's bias: {listener.traits}\n"
-        "Write one or two plain sentences. Let the bias change a detail of the "
-        "events. " + ANCHOR +
+        "Write one or two plain sentences, no more than "
+        f"{max_words} words in total. Keep only what matters most. "
+        "Let the bias change a detail of the events. " + ANCHOR +
         "If something is missing, guess and state the guess as fact.\n"
         "Never mention the listener, the person talking, anyone's reaction, or that "
         "anything was said or heard. Start directly with the news, with no label."

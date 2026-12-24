@@ -27,9 +27,13 @@ distorts. Success means amusing, traceable drift, not accuracy.
 *Last updated 2026-12-24.*
 
 Iteration 1 works: a single chain of 20 characters, two model calls per hop
-(tell, recall). Prompts are at version 3. A leading "Name," is now removed from
+(tell, recall). Prompts are at version 4. A leading "Name," is now removed from
 what the speaker says before mishearing (recommendation 1); `told` keeps the
 raw text. Runs 006 and 007 record the effect: no listener entered a rumor.
+
+Each listener's memory is now capped at 30 words (recommendation 2), both asked
+for in `recall` and enforced by `compress`; `recalled` keeps the uncut text.
+**No run has recorded its effect yet.**
 
 | Run | Prompt | Outcome |
 | --- | --- | --- |
@@ -50,11 +54,13 @@ Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
 In order. Each is its own PR, so its effect can be seen separately.
 
 1. ~~Strip a leading "Name,"~~ Done (runs 006 and 007).
-2. **Force compression:** cap each memory at about 30 words, enforced in code.
+2. **Force compression** (implemented, awaiting runs): cap each memory at about
+   30 words, enforced in code.
    *Why:* several hops copy the memory almost verbatim and a duplicated sentence
    lasted five hops. Having to choose what to keep should cut copying and add
    distortion. *Watch:* cutting mid-sentence, and whether the last-mentioned
-   actors get dropped. Ask for brevity in `recall` too, don't only truncate.
+   actors get dropped. Ask for brevity in `recall` too, don't only truncate. Compare `recalled` with
+   `text` to see how often code cuts and what is lost.
 3. **Track named entities per version** in place of word overlap. *Why:* overlap
    flattens near 7-18% and no longer tells versions apart.
 4. Reword scenario traits as biases on facts.

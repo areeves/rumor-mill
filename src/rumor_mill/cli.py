@@ -25,6 +25,9 @@ def run(
     length: int = typer.Option(None, min=2, help="Use only the first N characters."),
     mishear: float = typer.Option(0.05, min=0, max=1, help="Chance each word is lost."),
     temperature: float = typer.Option(0.9, min=0, help="Temperature for retelling."),
+    memory_words: int = typer.Option(
+        prompts.MEMORY_WORDS, min=1, help="Most words a listener remembers."
+    ),
     seed: int = typer.Option(None, help="Random if omitted."),
     verbose: bool = typer.Option(False, "--verbose", "-v", help="Show what was said and heard."),
     runs: Path = RUNS,
@@ -45,6 +48,7 @@ def run(
             "prompt_version": prompts.VERSION,
             "mishear": mishear,
             "temperature": temperature,
+            "memory_words": memory_words,
         },
     )
     console.print(f"[dim]{town.title} | {settings.llm_model} | seed {seed}[/]")
@@ -58,6 +62,7 @@ def run(
             rng=random.Random(seed),
             mishear_rate=mishear,
             tell_temperature=temperature,
+            memory_words=memory_words,
         ):
             log.append(version)
             versions.append(version)
