@@ -6,13 +6,13 @@ This first iteration is a single chain of 20 townsfolk. The first one witnesses
 an event. Each hop makes two model calls:
 
 1. **Tell:** the speaker retells their memory in their own voice.
-2. **Recall:** the listener writes down, in one sentence, what they took from it.
+2. **Recall:** the listener writes down, in a sentence or two, what they took from it.
 
-Only that sentence is carried forward, so distortion accumulates.
+Only that memory is carried forward, so distortion accumulates.
 
-In the first real run the core facts survived about six hops, then the chain
-drifted into vague narration. See [findings](docs/findings.md).
-[AGENTS.md](AGENTS.md) has the design, decisions and next steps.
+This is an experiment in progress. See [findings](docs/findings.md) for how runs
+have gone, and [AGENTS.md](AGENTS.md) for current state, recommendations and
+design.
 
 ## Run it
 

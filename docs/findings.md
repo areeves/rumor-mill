@@ -107,7 +107,7 @@ Seed 1460633820.
 
 Across runs 002 and 003, both end in mystical scenery with the town gone.
 
-## Prompt version 3 (not yet run)
+## Prompt version 3
 
 - Removed the `recall` example and the trailing "News:" cue; a leading "News:"
   is also stripped from output.
@@ -136,3 +136,5 @@ ends with a suspect stealing a cherry from another.
 - **Listener bias becomes a character:** "the clockmaker suspects", "the farmer
   suspects". This one is arguably a feature.
 - A literal "..." from mishearing reached a memory at hop 9.
+
+**Next:** see the recommendations in [AGENTS.md](../AGENTS.md).
