@@ -5,7 +5,7 @@ from rumor_mill import prompts
 from rumor_mill.llm import clean
 from rumor_mill.noise import mishear, similarity
 from rumor_mill.scenario import load_scenario
-from rumor_mill.simulation import simulate
+from rumor_mill.simulation import simulate, strip_address
 from rumor_mill.topology import chain
 
 SCENARIO = Path(__file__).parent.parent / "scenarios" / "missing_pie.yaml"
@@ -54,3 +54,19 @@ def test_noise_and_cleanup():
     assert clean('<think>hmm</think>\n "Hello\nthere" ') == "Hello there"
     assert clean("News: The pie is gone.") == "The pie is gone."
     assert clean("Good news: pie.") == "Good news: pie."
+
+
+def test_leading_address_is_not_heard():
+    assert strip_address("Bert, the pie is gone.", "Bert") == "The pie is gone."
+    assert strip_address("Bert's pie is gone.", "Bert") == "Bert's pie is gone."
+    assert strip_address("The pie, Bert, is gone.", "Bert") == "The pie, Bert, is gone."
+
+    class Addressing:
+        def complete(self, system, user, *, temperature):
+            return "Bert, the pie is gone."
+
+    town = load_scenario(SCENARIO)
+    pairs = list(chain(town.characters))[:1]
+    version = list(simulate(town, Addressing(), pairs, rng=random.Random(1)))[1]
+    assert version.told == "Bert, the pie is gone."
+    assert version.heard == "The pie is gone."

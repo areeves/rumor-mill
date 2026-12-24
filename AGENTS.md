@@ -24,11 +24,12 @@ distorts. Success means amusing, traceable drift, not accuracy.
 
 ## Current state
 
-*Last updated 2026-12-23.*
+*Last updated 2026-12-24.*
 
 Iteration 1 works: a single chain of 20 characters, two model calls per hop
-(tell, recall). The code is at prompt version 3, which arrived in PR #5 along
-with runs 004 and 005. If #5 is still open, `main` is at version 2.
+(tell, recall). Prompts are at version 3. A leading "Name," is now removed from
+what the speaker says before mishearing (recommendation 1); `told` keeps the
+raw text. Runs 006 and 007 record the effect: no listener entered a rumor.
 
 | Run | Prompt | Outcome |
 | --- | --- | --- |
@@ -37,20 +38,18 @@ with runs 004 and 005. If #5 is still open, `main` is at version 2.
 | 003 | 2 | Same ending; the prompt's example leaked into the rumor |
 | 004 | 3 | Actors and objects last; heavy copying; listener names intrude |
 | 005 | 3 | Same strengths and problems; names open 12 of 19 retellings |
+| 006 | 3 | Name removed: no listener intrudes; a librarian and a shadow |
+| 007 | 3 | Name removed: no listener intrudes; pie becomes a stolen clock |
 
 Each row is a single run, so read the comparisons as indications, not proof.
-Runs 001, 002 and 004 share seed 1588420454; 003 used 1460633820 and 005 used
-664063523.
+Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
+003 used 1460633820.
 
 ## Recommendations
 
 In order. Each is its own PR, so its effect can be seen separately.
 
-1. **Strip a leading "Name," from what the speaker says** before mishearing.
-   *Why:* speakers open with "Bert, ...", and `recall` then treats Bert as part
-   of the story (retellings open this way in 6 of 19 hops in run 004 and 12 of
-19 in run 005). *Where:* `simulation.py`, using the
-   listener's name, with a test. Consider keeping the raw `told` in the log.
+1. ~~Strip a leading "Name,"~~ Done (runs 006 and 007).
 2. **Force compression:** cap each memory at about 30 words, enforced in code.
    *Why:* several hops copy the memory almost verbatim and a duplicated sentence
    lasted five hops. Having to choose what to keep should cut copying and add

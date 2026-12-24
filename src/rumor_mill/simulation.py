@@ -1,10 +1,19 @@
 import random
+import re
 from collections.abc import Iterable, Iterator
 
 from . import prompts
 from .llm import LLM
 from .models import Character, Scenario, Version
 from .noise import mishear, similarity
+
+
+def strip_address(text: str, name: str) -> str:
+    """Drop a leading "Name," so the listener does not take it as part of the story."""
+    rest = re.sub(rf"^{re.escape(name)}\s*[,:!]\s*", "", text)
+    if rest == text or not rest:
+        return text
+    return rest[0].upper() + rest[1:]
 
 
 def simulate(
@@ -30,7 +39,7 @@ def simulate(
         told = llm.complete(
             *prompts.tell(speaker, listener, parent.text), temperature=tell_temperature
         )
-        heard = mishear(told, mishear_rate, rng)
+        heard = mishear(strip_address(told, listener.name), mishear_rate, rng)
         text = llm.complete(
             *prompts.recall(speaker, listener, heard), temperature=recall_temperature
         )

@@ -30,6 +30,6 @@ class Version(BaseModel):
     told: str | None = None
     """What the speaker said aloud."""
     heard: str | None = None
-    """What reached the listener, after any mishearing."""
+    """What reached the listener: any opening "Name," removed, then mishearing."""
     similarity: float = 1.0
     """Word overlap with the original event, 0 to 1."""
