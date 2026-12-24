@@ -24,8 +24,9 @@ distorts. Success means amusing, traceable drift, not accuracy.
 
 Iteration 1: a single chain of 20 characters, two model calls per hop
 (tell, recall). It has run end to end with a real model. The result collapses
-into mood narration around hop 7 with prompt version 1. Prompt version 2 aims to
-fix that; its results are not yet recorded. See `docs/findings.md`.
+into mood narration around hop 7 with prompt version 1. Prompt version 2 fixed
+that in one run, but names and places are lost within a hop or two and the story
+turns into a forest fable. See `docs/findings.md`.
 
 ## Workflow
 
@@ -76,16 +77,15 @@ topologies. `Version.similarity` compares with the original event.
 
 ## Next steps
 
-Judge prompt version 2 first: rerun with seed 1588420454 and a few others, and
-record how many hops the core facts survive and whether narration returns. A new
-prompt changes the model's output, so a shared seed only matches the setup.
+Keep the gossip anchored in the town. Change one thing at a time and compare
+over several seeds.
 
-If drift is still poor, try one of these at a time:
-
-1. Have code reject and retry a memory that reads as narration.
-2. Reword scenario traits as biases on facts.
-3. Lower the recall temperature (0.7).
-4. Try a base or lightly tuned model.
+1. Tell `recall` and `tell` to keep names of people and places (or swap them,
+   never drop them), and say this is gossip about the town.
+2. Track named entities per version in place of word overlap.
+3. Try mishear 0.1 to 0.15, which may break up the verbatim stretches.
+4. Reword scenario traits as biases on facts.
+5. Try a base or lightly tuned model.
 
 Then, the fuller town version:
 

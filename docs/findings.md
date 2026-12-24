@@ -41,7 +41,7 @@ so the cheap metric did flag the collapse.
 The early hops show the intended effect, and specific mutations (a dog called
 Red Paws, a baker-hating handyman) are the kind of thing we want more of.
 
-## Prompt version 2 (results pending)
+## Prompt version 2
 
 Changes aimed at causes 1-3 above:
 
@@ -53,5 +53,37 @@ Changes aimed at causes 1-3 above:
 Scenario, mishear rate and temperatures are unchanged. `meta.json` now records
 `prompt_version` (absent means 1).
 
-Watch for: the example leaking into rumors (geese, vicar, library), memories
-staying too faithful, and whether personalities still show.
+## Run 002: prompt version 2, same setup
+
+Data: [`runs/002-missing-pie-v2/`](runs/002-missing-pie-v2/). Seed 1588420454.
+One run, so treat the conclusions as provisional.
+
+**Fixed:** every memory is about events. No slide into narrating the listener,
+and the prompt's example (geese, vicar) did not leak.
+
+**Fact survival** (last hop of the first unbroken stretch that mentions it):
+
+| Fact | Lasted to hop |
+| --- | --- |
+| Marta, the mayor | 0 |
+| Tuesday, the pie | 1 |
+| red paws | 3 |
+| a dog | 15 |
+
+**Good mutations, several matching a character's bias:**
+
+- Hop 2: "pie" is misheard, and the gap becomes a cherry *tree* and squirrels.
+- Hop 5: Edna (grudge against the baker) brings the baker back as the dog's owner.
+- Hop 6: Greta turns up a fox that looks like a dog. It takes over the story.
+- Hop 9: goats appear with Jasper the goat farmer, and become wolves at hop 10.
+- Hop 12: Mabel makes the fox ghostly.
+
+**Problems:**
+
+- Names and places vanish almost at once, so town gossip turns into a generic
+  forest fable.
+- Long stretches (for example hops 10-14) are nearly verbatim copies.
+- Overlap sits around 7-11% from hop 3 on, so it no longer tells versions apart.
+
+**Revised view on mishearing:** it matters here. With the recall prompt guessing
+at gaps, a single lost word ("pie") redirected the whole story.
