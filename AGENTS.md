@@ -61,8 +61,9 @@ In order. Each is its own PR, so its effect can be seen separately.
    tends to sit in the second sentence, which the cut drops. A possible
    follow-up is to ask `recall` for exactly one sentence, so additions have to
    be worked into it.
-3. **Track named entities per version** in place of word overlap. *Why:* overlap
-   flattens near 7-18% and no longer tells versions apart.
+3. ~~Track named entities per version~~ Done (`entities.py`, lists in the
+   scenario). Newcomers are only those listed, so add to the list as runs invent
+   new ones.
 4. Reword scenario traits as biases on facts.
 5. Try a higher mishear rate (0.1-0.15), or a base or lightly tuned model.
 
@@ -131,12 +132,14 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 | `simulation.py` | Hop loop; a listener's newest memory replaces the old |
 | `topology.py` | Speaker/listener pairs (only `chain` so far) |
 | `noise.py` | Word-dropping mishearing, Jaccard overlap metric |
+| `entities.py` | Which scenario entities and newcomers a memory mentions |
 | `llm.py` | API client, output cleanup, retry on empty |
 | `store.py` | `runs/<timestamp>/meta.json` and `versions.jsonl` |
 | `report.py` | Rich terminal output |
 
 `Version.parent_id` already forms a family tree, ready for branching
-topologies. `Version.similarity` compares with the original event.
+topologies. `Version.kept` and `.new` record entities; `.similarity` (word overlap) is
+still stored but only shown for older runs.
 
 ## Decisions so far
 

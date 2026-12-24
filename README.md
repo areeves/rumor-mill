@@ -59,11 +59,13 @@ docker compose -f compose.yaml -f compose.gpu.yaml run --rm cli
 | `src/rumor_mill/prompts.py` | How people tell and remember |
 | `src/rumor_mill/topology.py` | Who talks to whom |
 | `src/rumor_mill/simulation.py` | Memory rules |
-| `src/rumor_mill/noise.py` | Mishearing and drift metric |
+| `src/rumor_mill/noise.py` | Mishearing and word overlap |
+| `src/rumor_mill/entities.py` | Who and what each memory mentions |
 | `src/rumor_mill/llm.py` | Model API (any OpenAI-compatible server) |
 
-"Overlap" is the share of words a version has in common with the original. It is
-a rough signal: a faithful paraphrase also scores low.
+Each memory shows which of the scenario's `entities` it still mentions and which
+`newcomers` have arrived. Both lists are word matches, so an arrival that is not
+listed goes unnoticed.
 
 ## Tests
 

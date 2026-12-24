@@ -3,6 +3,37 @@ event: >-
   On Tuesday afternoon, a cherry pie that Marta the baker had left cooling on her
   windowsill went missing. Agnes saw the mayor's dog trotting away with red paws.
 
+# Tracked in each memory: a label and the words that count as it.
+entities:
+  Marta: [marta]
+  baker: [baker]
+  Agnes: [agnes]
+  mayor: [mayor]
+  dog: [dog]
+  cherry: [cherry, cherries]
+  pie: [pie]
+  red paws: [red paw, red paws, red-pawed]
+  windowsill: [windowsill]
+  Tuesday: [tuesday]
+
+# Not in the event. A new arrival is only noticed if listed here.
+newcomers:
+  librarian: [librarian]
+  clockmaker: [clockmaker]
+  sheriff: [sheriff]
+  new resident: [new resident, newcomer]
+  sailor: [sailor]
+  mayor's wife: [mayor's wife, mayor’s wife]
+  ghost: [ghost, ghostly]
+  shadow: [shadow]
+  goat: [goat]
+  fox: [fox]
+  wolf: [wolf, wolves]
+  squirrel: [squirrel]
+  geese: [goose, geese]
+  clock: [clock]
+  well: [old well, the well]
+
 # The first character is the witness. The rumor travels down the list.
 characters:
   - name: Agnes

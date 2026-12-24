@@ -3,6 +3,7 @@ import re
 from collections.abc import Iterable, Iterator
 
 from . import prompts
+from .entities import track
 from .llm import LLM
 from .models import Character, Scenario, Version
 from .noise import mishear, similarity
@@ -54,7 +55,15 @@ def simulate(
     Each listener keeps at most `memory_words` words. The witness's memory is the
     event itself and is not cut.
     """
-    origin = Version(id=0, parent_id=None, holder=scenario.characters[0].name, text=scenario.event)
+    kept, new = track(scenario.event, scenario)
+    origin = Version(
+        id=0,
+        parent_id=None,
+        holder=scenario.characters[0].name,
+        text=scenario.event,
+        kept=kept,
+        new=new,
+    )
     memories = {origin.holder: origin}
     yield origin
 
@@ -69,6 +78,7 @@ def simulate(
             temperature=recall_temperature,
         )
         text = compress(recalled, memory_words)
+        kept, new = track(text, scenario)
         version = Version(
             id=version_id,
             parent_id=parent.id,
@@ -78,6 +88,8 @@ def simulate(
             heard=heard,
             recalled=recalled,
             similarity=similarity(scenario.event, text),
+            kept=kept,
+            new=new,
         )
         memories[listener.name] = version
         yield version

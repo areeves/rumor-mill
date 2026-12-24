@@ -246,4 +246,25 @@ Data:
 these two runs it did not reduce copying, and it discarded some of the drift we
 want.
 
+## Entity tracking over the recorded runs
+
+Word overlap flattened too low to separate versions, so memories are now checked
+for the scenario's listed `entities` and `newcomers`. Applied afterwards to runs
+001-009 with the lists in `scenarios/missing_pie.yaml`:
+
+| Run | Originals in the last memory | Newcomers seen |
+| --- | --- | --- |
+| 001 | 0 of 10 | ghost, goat, sailor |
+| 002 | 1 of 10 | fox, ghost, goat, shadow, squirrel, wolf |
+| 003 | 0 of 10 | geese, goat |
+| 004 | 4 of 10 | clockmaker, ghost, mayors wife |
+| 005 | 3 of 10 | ghost |
+| 006 | 4 of 10 | clockmaker, ghost, librarian, shadow |
+| 007 | 1 of 10 | clock, clockmaker, ghost, new resident, shadow |
+| 008 | 3 of 10 | - |
+| 009 | 4 of 10 | well |
+
+The newcomer list was written from what these runs contain, so it flatters them.
+Later runs can invent actors that go uncounted.
+
 **Next:** see the recommendations in [AGENTS.md](../AGENTS.md).
