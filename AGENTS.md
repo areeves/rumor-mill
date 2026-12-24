@@ -35,8 +35,9 @@ Each listener's memory is capped at 30 words. Runs 008 and 009 (prompt 4, which
 cut off the end) halved memory length, but copying did not clearly fall and new
 material was lost. Version 5 instead has the model summarize a long memory
 (`shorten`), and `trim_start` drops leading words if that is still too long.
-`recalled` and `summary` keep the earlier texts. **No run of version 5 is
-recorded yet.**
+`recalled` and `summary` keep the earlier texts. Runs 012 and 013 record it
+against baselines 010 and 011: shortening was rarely needed, and the
+difference is too small to judge.
 
 | Run | Prompt | Outcome |
 | --- | --- | --- |
@@ -49,6 +50,10 @@ recorded yet.**
 | 007 | 3 | Name removed: no listener intrudes; pie becomes a stolen clock |
 | 008 | 4 | Cap 30: mayor turns thief, then the story stalls |
 | 009 | 4 | Cap 30: baker turns thief; cuts are rare |
+| 010 | 4 | Runner baseline: mayor hides a secret under pie |
+| 011 | 4 | Runner baseline: Agnes's ghost steals the pie |
+| 012 | 5 | Mill treasure, goats and a longshoreman |
+| 013 | 5 | Goats outwit the town |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
@@ -149,6 +154,8 @@ topologies. `Version.similarity` compares with the original event.
 
 ## Gotchas
 
+- The same seed gives different text on different machines, so compare runs from
+  the same one.
 - Only `./runs` and `./scenarios` are mounted into `cli`. To replay a recorded
   run, copy it from `docs/runs/` into `runs/` first.
 - Recall temperature (0.7) and `max_tokens` (160) are code defaults, not CLI
