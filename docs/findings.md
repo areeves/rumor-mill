@@ -198,4 +198,52 @@ appeared (librarian, new resident, clockmaker), so the worry about duller rumors
 did not show up in these two runs. Memories still average about 51 words, and
 recommendation 2 (compression) is next.
 
+## Prompt version 4: memories capped at 30 words
+
+`recall` asks for at most 30 words and code enforces it. The event itself is not
+cut. Mishear rate and temperatures match runs 006 and 007.
+
+| Run | Seed | Mean memory words | Memories cut | Near-copy hops |
+| --- | --- | --- | --- | --- |
+| 006 (no cap) | 1588420454 | 51 | - | 4 |
+| 007 (no cap) | 664063523 | 51 | - | 2 |
+| 008 (cap) | 1588420454 | 23 | 6 of 19 | 5 |
+| 009 (cap) | 66406352 | 25 | 2 of 19 | 2 |
+
+Run 009's seed is one digit short of 664063523, so it is a new seed and not a
+repeat of the setup in runs 005 and 007.
+
+- **The model mostly obeys the limit.** Code cut 8 of 38 memories, each time at
+  the end of a sentence.
+- **Copying did not clearly fall.** Run 008 tells nearly the same story from hop
+  8 to hop 19.
+- **The cut removes new material.** Additions tend to arrive in a second
+  sentence, which is what gets dropped: a shadow in the attic (hop 13), the
+  sheriff (15) and the librarian (16) in run 008, and the baker as a sailor
+  (hop 18) in run 009. None of these entered the rumor.
+
+## Run 008: cap 30, seed 1588420454
+
+Data: [`runs/008-missing-pie-cap-30/`](runs/008-missing-pie-cap-30/).
+
+- **Best mutation:** at hop 11 "dog" is misheard and the mayor becomes the thief.
+- The mayor and pie last all 19 hops; the cherry to hop 5.
+- The story settles early into "the town blames the mayor" and stays there. It
+  has fewer new actors than run 006.
+
+## Run 009: cap 30, seed 66406352
+
+Data:
+[`runs/009-missing-pie-cap-30-new-seed/`](runs/009-missing-pie-cap-30-new-seed/).
+
+- **Best mutations:** at hop 5 the speaker makes it the baker's dog; at hop 7
+  "dog" is misheard, so the baker steals the pie. At hop 14 it is hidden in an
+  old well.
+- The cherry, pie and dog last all 19 hops; the mayor is gone at hop 1.
+- More movement than run 008, though hops 15-19 barely change.
+
+**Verdict:** the cap halves memory length and keeps rumors readable, but in
+these two runs it did not reduce copying, and it discarded some of the drift we
+want.
+
 **Next:** see the recommendations in [AGENTS.md](../AGENTS.md).

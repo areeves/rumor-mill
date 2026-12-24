@@ -6,7 +6,8 @@ This first iteration is a single chain of 20 townsfolk. The first one witnesses
 an event. Each hop makes two model calls:
 
 1. **Tell:** the speaker retells their memory in their own voice.
-2. **Recall:** the listener writes down, in a sentence or two, what they took from it.
+2. **Recall:** the listener writes down, in a sentence or two, what they took from
+   it, cut to at most 30 words.
 
 Only that memory is carried forward, so distortion accumulates.
 
@@ -33,6 +34,7 @@ The model server keeps running afterwards. Stop it with `docker compose down`.
 ```sh
 docker compose run --rm cli run --length 5 -v     # short chain, show dialogue
 docker compose run --rm cli run --mishear 0.15    # lose more words in transit
+docker compose run --rm cli run --memory-words 20 # remember even less
 docker compose run --rm cli run --seed 42         # reuse a seed
 docker compose run --rm cli show                  # replay the latest run
 docker compose run --rm cli --help

@@ -31,5 +31,7 @@ class Version(BaseModel):
     """What the speaker said aloud."""
     heard: str | None = None
     """What reached the listener: any opening "Name," removed, then mishearing."""
+    recalled: str | None = None
+    """What the listener wrote down, before `text` was cut to the word limit."""
     similarity: float = 1.0
     """Word overlap with the original event, 0 to 1."""
