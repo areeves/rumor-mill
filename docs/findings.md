@@ -114,7 +114,25 @@ Across runs 002 and 003, both end in mystical scenery with the town gone.
 - Both prompts require who did what, and allow people and places to be swapped
   but not dropped.
 
-Scenario, mishear rate and temperatures are unchanged. To check: do named people
-last past hop 3, does anyone still do something at hop 19, and does the model
-copy the banned words ("someone", "creatures", "a force") from the prompt? Also
-watch for rumors turning repetitive now that names must be kept.
+Scenario, mishear rate and temperatures are unchanged.
+
+## Run 004: prompt version 3
+
+Data: [`runs/004-missing-pie-v3/`](runs/004-missing-pie-v3/). Seed 1588420454.
+One run.
+
+**Much better:** the dog and pie last all 19 hops and the mayor 18 (Marta 11).
+People do things at every hop, and no banned phrase or "News:" appears. The
+story grows a scheming mayor's wife (hop 10), a cursing tree ghost (hop 13) and
+ends with a suspect stealing a cherry from another.
+
+**Problems:**
+
+- **Listener names enter the rumor.** Speakers often open with "Bert, ..." and
+  `recall` treats Bert as part of the story. Bert, Mabel and Tilda become actors
+  this way. Funny, but an accident of formatting.
+- **Heavy copying.** Several hops repeat the memory almost word for word (for
+  example 4-7 and 14-15). A sentence duplicated at hop 3 survives to hop 7.
+- **Listener bias becomes a character:** "the clockmaker suspects", "the farmer
+  suspects". This one is arguably a feature.
+- A literal "..." from mishearing reached a memory at hop 9.

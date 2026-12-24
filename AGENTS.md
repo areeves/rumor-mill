@@ -25,8 +25,9 @@ distorts. Success means amusing, traceable drift, not accuracy.
 Iteration 1: a single chain of 20 characters, two model calls per hop
 (tell, recall). Runs 001-003 are in `docs/runs/`. Prompt version 1 collapsed into
 narration about listeners. Version 2 fixed that but lost the town, ending in
-mystical scenery, and its example leaked. Version 3 targets those and has **not
-yet been run** with a real model. See `docs/findings.md`.
+mystical scenery, and its example leaked. Version 3 (run 004) keeps actors and
+objects through all 19 hops, but copies heavily and pulls listener names into the
+rumor. See `docs/findings.md`.
 
 ## Workflow
 
@@ -77,13 +78,14 @@ topologies. `Version.similarity` compares with the original event.
 
 ## Next steps
 
-Judge prompt version 3 first, over at least two seeds including 1588420454.
-Then change one thing at a time:
+Change one thing at a time and compare over several seeds.
 
-1. Track named entities per version in place of word overlap.
-2. Reword scenario traits as biases on facts.
-3. Have code reject and retry a memory with no named actor.
-4. Try a higher mishear rate, or a base or lightly tuned model.
+1. Strip a leading "Name," from what the speaker says before mishearing.
+2. Force compression to break up copying, e.g. cap each memory at one sentence
+   or about 30 words, enforced in code.
+3. Track named entities per version in place of word overlap.
+4. Reword scenario traits as biases on facts.
+5. Try a higher mishear rate, or a base or lightly tuned model.
 
 Then, the fuller town version:
 
