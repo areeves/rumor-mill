@@ -106,3 +106,51 @@ Seed 1460633820.
 - **Output bug:** the last memory starts with "News:", copied from the prompt.
 
 Across runs 002 and 003, both end in mystical scenery with the town gone.
+
+## Prompt version 3
+
+- Removed the `recall` example and the trailing "News:" cue; a leading "News:"
+  is also stripped from output.
+- Both prompts require who did what, and allow people and places to be swapped
+  but not dropped.
+
+Scenario, mishear rate and temperatures are unchanged.
+
+## Run 004: prompt version 3
+
+Data: [`runs/004-missing-pie-v3/`](runs/004-missing-pie-v3/). Seed 1588420454.
+One run.
+
+**Much better:** the dog and pie last all 19 hops and the mayor 18 (Marta 11).
+People do things at every hop, and no banned phrase or "News:" appears. The
+story grows a scheming mayor's wife (hop 10), a cursing tree ghost (hop 13) and
+ends with a suspect stealing a cherry from another.
+
+**Problems:**
+
+- **Listener names enter the rumor.** Speakers often open with "Bert, ..." and
+  `recall` treats Bert as part of the story. Bert, Mabel and Tilda become actors
+  this way. Funny, but an accident of formatting.
+- **Heavy copying.** Several hops repeat the memory almost word for word (for
+  example 4-7 and 14-15). A sentence duplicated at hop 3 survives to hop 7.
+- **Listener bias becomes a character:** "the clockmaker suspects", "the farmer
+  suspects". This one is arguably a feature.
+- A literal "..." from mishearing reached a memory at hop 9.
+
+## Run 005: prompt version 3, random seed
+
+Data: [`runs/005-missing-pie-v3-new-seed/`](runs/005-missing-pie-v3-new-seed/).
+Seed 664063523.
+
+- The dog and the cherry last all 19 hops; pie to hop 14, the mayor only to 5.
+- **Exaggeration works:** Felix turns it into three pies eaten in a row, and the
+  number survives to the end. Mabel's paw print turns ghostly.
+- **Listener names dominate.** 12 of 19 retellings open with the listener's name.
+  Marta becomes Bert at hop 1, and at hop 6 "Greta, the mayor's dog stole..."
+  loses "dog" to mishearing, so Greta becomes the thief.
+- **Copying again:** hops 16-19 are nearly identical.
+
+This strengthens recommendations 1 and 2 across a second seed. Stripping names
+will also remove a source of new actors, so watch whether rumors get duller.
+
+**Next:** see the recommendations in [AGENTS.md](../AGENTS.md).

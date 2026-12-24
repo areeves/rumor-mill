@@ -52,3 +52,5 @@ def test_noise_and_cleanup():
     assert similarity("The pie!", "the pie") == 1
     assert similarity("pie", "goat") == 0
     assert clean('<think>hmm</think>\n "Hello\nthere" ') == "Hello there"
+    assert clean("News: The pie is gone.") == "The pie is gone."
+    assert clean("Good news: pie.") == "Good news: pie."

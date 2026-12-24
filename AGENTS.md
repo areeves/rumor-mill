@@ -1,6 +1,8 @@
 # AGENTS.md
 
-Context for anyone (human or agent) picking this project up.
+Context for anyone (human or agent) picking this project up. Read this first,
+then `docs/findings.md` for the evidence behind it. Keep both current: a new
+session should be able to resume from the repo alone.
 
 ## Goal
 
@@ -22,17 +24,80 @@ distorts. Success means amusing, traceable drift, not accuracy.
 
 ## Current state
 
-Iteration 1: a single chain of 20 characters, two model calls per hop
-(tell, recall). It has run end to end with a real model. The result collapses
-into mood narration around hop 7 with prompt version 1. Prompt version 2 fixed
-that in two runs, but the town drops out and both stories end in mystical
-scenery. The prompt example leaked into one run. See `docs/findings.md`.
+*Last updated 2026-12-23.*
+
+Iteration 1 works: a single chain of 20 characters, two model calls per hop
+(tell, recall). The code is at prompt version 3, which arrived in PR #5 along
+with runs 004 and 005. If #5 is still open, `main` is at version 2.
+
+| Run | Prompt | Outcome |
+| --- | --- | --- |
+| 001 | 1 | Collapsed into narration about the listeners by hop 7 |
+| 002 | 2 | Stayed on events; names lost at once; became a forest fable |
+| 003 | 2 | Same ending; the prompt's example leaked into the rumor |
+| 004 | 3 | Actors and objects last; heavy copying; listener names intrude |
+| 005 | 3 | Same strengths and problems; names open 12 of 19 retellings |
+
+Each row is a single run, so read the comparisons as indications, not proof.
+Runs 001, 002 and 004 share seed 1588420454; 003 used 1460633820 and 005 used
+664063523.
+
+## Recommendations
+
+In order. Each is its own PR, so its effect can be seen separately.
+
+1. **Strip a leading "Name," from what the speaker says** before mishearing.
+   *Why:* speakers open with "Bert, ...", and `recall` then treats Bert as part
+   of the story (retellings open this way in 6 of 19 hops in run 004 and 12 of
+19 in run 005). *Where:* `simulation.py`, using the
+   listener's name, with a test. Consider keeping the raw `told` in the log.
+2. **Force compression:** cap each memory at about 30 words, enforced in code.
+   *Why:* several hops copy the memory almost verbatim and a duplicated sentence
+   lasted five hops. Having to choose what to keep should cut copying and add
+   distortion. *Watch:* cutting mid-sentence, and whether the last-mentioned
+   actors get dropped. Ask for brevity in `recall` too, don't only truncate.
+3. **Track named entities per version** in place of word overlap. *Why:* overlap
+   flattens near 7-18% and no longer tells versions apart.
+4. Reword scenario traits as biases on facts.
+5. Try a higher mishear rate (0.1-0.15), or a base or lightly tuned model.
+
+After the chain produces reliably good rumors, the fuller town version:
+
+- Relationship graph with trust; code picks who talks to whom.
+- Limited memory slots per character, so dull items drop out.
+- Speakers favor recent and juicy items; colliding half-stories can merge.
+- Consequences, e.g. a town meeting when enough people believe something.
+- A separate pass answering fixed questions per version (who, what, where, how
+  bad) to chart when details flipped.
+- Seed mundane events, which leave more room to grow than serious ones.
+
+Related ideas not being pursued yet: a simulated town newspaper, an invented
+language's history, an in-world encyclopedia with rival scholars, a solvable
+mystery generator, translation refinement by pairwise voting.
+
+## What we have learned about this model
+
+- It follows the literal output format: a request for a sentence about "the
+  listener" got narration; a trailing "News:" got copied into the output.
+- It borrows from examples in prompts. Prefer no example.
+- It copies its input readily, more so when told to keep names.
+- A single misheard word can redirect the story, because `recall` is told to
+  guess at gaps. That is desirable.
+- Character traits show up best as new actors or motives (a romance, goats, a
+  suspicious mayor's wife).
+- A story with nobody doing anything does not recover.
 
 ## Workflow
 
-Changes are reviewed as pull requests. Keep each branch to one concern and small
-enough to review in one sitting. Don't push to `main` directly. Put run results
-for behaviour changes in the PR description.
+- Changes are reviewed as pull requests; the owner reviews and merges. Keep each
+  branch to one concern, branched from `main` and small. Don't push to `main`.
+- For behaviour changes: open the PR, ask the owner to run it, then add the run
+  and the analysis to the same PR before it is merged.
+- To record a run, copy `runs/<timestamp>/` to `docs/runs/NNN-short-name/`, add
+  a section to `docs/findings.md` and update the table above.
+- Bump `VERSION` in `prompts.py` whenever prompt wording changes.
+- Compare using seed 1588420454 and at least one other. A changed prompt changes
+  model output, so a shared seed only matches the setup.
 
 ## Commands
 
@@ -75,37 +140,16 @@ topologies. `Version.similarity` compares with the original event.
   swapped.
 - Chain first, town graph later: prove the drift is interesting cheaply.
 
-## Next steps
-
-Keep the gossip anchored in the town. Change one thing at a time and compare
-over several seeds.
-
-1. Remove or vary the `recall` example, and strip a leading "News:".
-2. Require someone to do something: keep named people and concrete actions in
-   both prompts (names may be swapped, never dropped).
-3. Track named entities per version in place of word overlap.
-4. Reword scenario traits as biases on facts.
-5. Try a base or lightly tuned model.
-
-Then, the fuller town version:
-
-- Relationship graph with trust; code picks who talks to whom.
-- Limited memory slots per character, so dull items drop out.
-- Speakers favor recent and juicy items; colliding half-stories can merge.
-- Consequences, e.g. a town meeting when enough people believe something.
-- A separate pass answering fixed questions per version (who, what, where, how
-  bad) to chart when details flipped.
-- Seed mundane events, which leave more room to grow than serious ones.
-
-Related ideas not being pursued yet: a simulated town newspaper, an invented
-language's history, an in-world encyclopedia with rival scholars, a solvable
-mystery generator, translation refinement by pairwise voting.
-
 ## Gotchas
 
-- Only `./runs` and `./scenarios` are mounted into `cli`.
+- Only `./runs` and `./scenarios` are mounted into `cli`. To replay a recorded
+  run, copy it from `docs/runs/` into `runs/` first.
+- Recall temperature (0.7) and `max_tokens` (160) are code defaults, not CLI
+  options, and are not recorded in `meta.json`.
 - The first start downloads a few GB: `docker compose logs -f llm`.
 - A seed fixes mishearing and is passed to the model, but output may still vary
   across machines.
 - Some agent sandboxes cannot reach ghcr.io, Docker Hub or Hugging Face. There,
   use the unit tests and a stand-in OpenAI-compatible server.
+- The branches `first-iteration` and `news-not-narration` are leftovers from
+  before the PR workflow. Their work is in `main`, so they can be deleted.

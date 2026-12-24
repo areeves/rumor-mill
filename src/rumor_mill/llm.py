@@ -6,6 +6,7 @@ from openai import OpenAI
 from .config import Settings
 
 THINK_BLOCK = re.compile(r"<think>.*?(</think>|$)", re.DOTALL)
+LABEL = re.compile(r"^news\s*:\s*", re.IGNORECASE)
 
 
 class LLM(Protocol):
@@ -16,7 +17,7 @@ def clean(text: str) -> str:
     text = THINK_BLOCK.sub("", text).strip()
     if len(text) > 1 and text[0] == text[-1] == '"':
         text = text[1:-1].strip()
-    return " ".join(text.split())
+    return LABEL.sub("", " ".join(text.split()))
 
 
 class OpenAICompatibleLLM:
