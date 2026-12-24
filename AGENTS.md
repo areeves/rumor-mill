@@ -96,8 +96,13 @@ mystery generator, translation refinement by pairwise voting.
 
 - Changes are reviewed as pull requests; the owner reviews and merges. Keep each
   branch to one concern, branched from `main` and small. Don't push to `main`.
-- For behaviour changes: open the PR, ask the owner to run it, then add the run
-  and the analysis to the same PR before it is merged.
+- For behaviour changes: open the PR, get sample runs, then add the runs and the
+  analysis to the same PR before it is merged.
+- Sample runs: the "Sample run" workflow. The owner can start it from the Actions
+  tab. An agent without dispatch rights pushes the branch to `run/<name>`, after
+  editing `.github/sample-run.args` there if other options are wanted, then reads
+  the results from the job log (base64 tar.gz between the BEGIN/END markers). Do
+  not merge `run/` branches.
 - To record a run, copy `runs/<timestamp>/` to `docs/runs/NNN-short-name/`, add
   a section to `docs/findings.md` and update the table above.
 - CI (`.github/workflows/ci.yml`) runs the tests, checks the Compose files and

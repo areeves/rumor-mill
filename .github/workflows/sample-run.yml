@@ -1,0 +1,68 @@
+name: Sample run
+
+# Runs the real model on a GitHub runner. Start it by hand from the Actions tab,
+# or push a branch named run/<anything>, which runs that branch's code with the
+# arguments in .github/sample-run.args (for agents that can push but not dispatch).
+on:
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: Seeds, separated by spaces (one run each)
+        default: "1588420454 664063523"
+      args:
+        description: Extra options for `rumor-mill run`, e.g. --length 5
+        default: ""
+  push:
+    branches: ["run/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start the model server
+        run: |
+          echo "RUN_UID=$(id -u)" >> .env
+          echo "RUN_GID=$(id -g)" >> .env
+          docker compose up -d --wait --wait-timeout 1800 llm
+          docker compose build cli
+
+      - name: Run
+        env:
+          SEEDS: ${{ inputs.seeds }}
+          ARGS: ${{ inputs.args }}
+        run: |
+          # One run per line; each line is the options for `rumor-mill run`.
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            for seed in $SEEDS; do echo "--seed $seed $ARGS"; done > runs.args
+          else
+            grep -Ev '^[[:space:]]*(#|$)' .github/sample-run.args > runs.args
+          fi
+          set -f
+          while read -r line; do
+            # Unquoted on purpose: split into separate options.
+            docker compose run --rm -T cli run $line -v < /dev/null
+          done < runs.args
+
+      - name: Model server log
+        if: failure()
+        run: docker compose logs --tail 100 llm
+
+      # Printed so the results can be read back from the job log alone.
+      - name: Print results
+        if: always()
+        run: |
+          echo "----- BEGIN RUNS (base64 tar.gz) -----"
+          tar -cz runs | base64
+          echo "----- END RUNS -----"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: runs
+          path: runs/
