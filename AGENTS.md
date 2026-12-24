@@ -94,6 +94,8 @@ mystery generator, translation refinement by pairwise voting.
   and the analysis to the same PR before it is merged.
 - To record a run, copy `runs/<timestamp>/` to `docs/runs/NNN-short-name/`, add
   a section to `docs/findings.md` and update the table above.
+- CI (`.github/workflows/ci.yml`) runs the tests, checks the Compose files and
+  builds the CLI image on every PR. It does not run a model.
 - Bump `VERSION` in `prompts.py` whenever prompt wording changes.
 - Compare using seed 1588420454 and at least one other. A changed prompt changes
   model output, so a shared seed only matches the setup.
