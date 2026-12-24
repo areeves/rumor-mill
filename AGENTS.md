@@ -27,14 +27,16 @@ distorts. Success means amusing, traceable drift, not accuracy.
 *Last updated 2026-12-24.*
 
 Iteration 1 works: a single chain of 20 characters, two model calls per hop
-(tell, recall). Prompts are at version 4. A leading "Name," is now removed from
+(tell, recall). Prompts are at version 5. A leading "Name," is now removed from
 what the speaker says before mishearing (recommendation 1); `told` keeps the
 raw text. Runs 006 and 007 record the effect: no listener entered a rumor.
 
-Each listener's memory is now capped at 30 words (recommendation 2), both asked
-for in `recall` and enforced by `compress`; `recalled` keeps the uncut text.
-Runs 008 and 009 record the effect: memories
-are about half as long, but copying did not clearly fall.
+Each listener's memory is capped at 30 words. Runs 008 and 009 (prompt 4, which
+cut off the end) halved memory length, but copying did not clearly fall and new
+material was lost. Version 5 instead has the model summarize a long memory
+(`shorten`), and `trim_start` drops leading words if that is still too long.
+`recalled` and `summary` keep the earlier texts. **No run of version 5 is
+recorded yet.**
 
 | Run | Prompt | Outcome |
 | --- | --- | --- |
@@ -57,10 +59,8 @@ Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
 In order. Each is its own PR, so its effect can be seen separately.
 
 1. ~~Strip a leading "Name,"~~ Done (runs 006 and 007).
-2. ~~Force compression~~ Done (runs 008 and 009). Open problem: new material
-   tends to sit in the second sentence, which the cut drops. A possible
-   follow-up is to ask `recall` for exactly one sentence, so additions have to
-   be worked into it.
+2. ~~Force compression~~ Done (runs 008 and 009); summarizing instead of
+   cutting is awaiting runs.
 3. **Track named entities per version** in place of word overlap. *Why:* overlap
    flattens near 7-18% and no longer tells versions apart.
 4. Reword scenario traits as biases on facts.

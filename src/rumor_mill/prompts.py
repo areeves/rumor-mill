@@ -1,4 +1,4 @@
-"""Prompts for the two halves of a hop. Bump VERSION when the wording changes.
+"""Prompts for the two halves of a hop, and for shortening a long memory. Bump VERSION when the wording changes.
 
 See docs/findings.md for what went wrong before. Version 1 narrated the listener.
 Version 2 lost the town, and its worked example leaked into a rumor, so there is
@@ -7,7 +7,7 @@ deliberately no example here.
 
 from .models import Character
 
-VERSION = 4
+VERSION = 5
 
 # Longest memory a listener keeps. Asked for here, enforced in simulation.py.
 MEMORY_WORDS = 30
@@ -51,3 +51,13 @@ def recall(
     )
     user = f'Gossip: "{heard}"'
     return system, user
+
+
+def shorten(memory: str, max_words: int = MEMORY_WORDS) -> tuple[str, str]:
+    system = (
+        f"Rewrite this piece of town gossip in no more than {max_words} words. "
+        "Cover the whole of it, including what comes last: merge and condense "
+        "rather than leaving the end off. " + ANCHOR +
+        "Reply with only the rewritten news."
+    )
+    return system, memory

@@ -5,7 +5,7 @@ from rumor_mill import prompts
 from rumor_mill.llm import clean
 from rumor_mill.noise import mishear, similarity
 from rumor_mill.scenario import load_scenario
-from rumor_mill.simulation import compress, simulate, strip_address
+from rumor_mill.simulation import simulate, strip_address, trim_start
 from rumor_mill.topology import chain
 
 SCENARIO = Path(__file__).parent.parent / "scenarios" / "missing_pie.yaml"
@@ -72,31 +72,50 @@ def test_leading_address_is_not_heard():
     assert version.heard == "The pie is gone."
 
 
-def test_compress_ends_cleanly():
-    assert compress("A dog ran. It hid.", 5) == "A dog ran. It hid."
-    assert compress("A dog ran. It hid well.", 5) == "A dog ran."
-    assert compress("A dog ran, then it hid well.", 5) == "A dog ran."
-    assert compress("one two three four", 3) == "one two three."
-    assert compress('He said "run!" Then he hid.', 4) == 'He said "run!"'
+def test_trim_drops_from_the_front():
+    assert trim_start("A dog ran. It hid.", 5) == "A dog ran. It hid."
+    assert trim_start("A dog ran. It hid well.", 5) == "It hid well."
+    assert trim_start("one two three four", 3) == "Two three four"
     # A gap from mishearing does not end a sentence.
-    assert compress("The dog took a... red pie, and left.", 6) == "The dog took a... red pie."
+    assert trim_start("A dog ran. The dog took a... red pie.", 6) == "The dog took a... red pie."
 
 
-def test_only_the_capped_memory_is_carried_forward():
-    class Rambling:
-        def __init__(self):
-            self.prompts = []
+class Scripted:
+    """Recalls a long memory and answers requests to shorten it with `summary`."""
 
-        def complete(self, system, user, *, temperature):
-            self.prompts.append(user)
-            return "The dog ran. The mayor followed it home."
+    def __init__(self, summary):
+        self.summary = summary
+        self.prompts = []
 
+    def complete(self, system, user, *, temperature):
+        self.prompts.append(user)
+        if system.startswith("Rewrite"):
+            return self.summary
+        return "The dog ran. The mayor followed it home."
+
+
+def two_hops(llm, memory_words):
     town = load_scenario(SCENARIO)
-    llm = Rambling()
     pairs = list(chain(town.characters))[:2]
-    versions = list(simulate(town, llm, pairs, rng=random.Random(1), memory_words=3))
-    assert versions[0].text == town.event
-    assert versions[1].text == "The dog ran."
-    assert versions[1].recalled == "The dog ran. The mayor followed it home."
-    # The second speaker is prompted with the cut memory only.
-    assert llm.prompts[2].endswith("this news: The dog ran.")
+    return list(
+        simulate(town, llm, pairs, rng=random.Random(1), memory_words=memory_words)
+    )
+
+
+def test_a_long_memory_is_summarized_and_only_that_is_carried_forward():
+    llm = Scripted("Mayor chased dog.")
+    version = two_hops(llm, 3)[1]
+    assert version.recalled == "The dog ran. The mayor followed it home."
+    assert version.summary == version.text == "Mayor chased dog."
+    assert llm.prompts[2] == version.recalled
+    assert llm.prompts[3].endswith("this news: Mayor chased dog.")
+
+
+def test_a_summary_that_is_still_too_long_is_trimmed():
+    version = two_hops(Scripted("The mayor chased the dog."), 3)[1]
+    assert version.text == "Chased the dog."
+
+
+def test_a_short_memory_is_not_summarized():
+    version = two_hops(Scripted("unused"), 30)[1]
+    assert version.summary is None and version.text == version.recalled

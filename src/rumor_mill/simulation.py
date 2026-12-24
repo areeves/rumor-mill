@@ -16,25 +16,20 @@ def strip_address(text: str, name: str) -> str:
     return rest[0].upper() + rest[1:]
 
 
-def compress(text: str, max_words: int) -> str:
-    """Cut `text` to at most `max_words`, ending as cleanly as possible.
+def trim_start(text: str, max_words: int) -> str:
+    """Cut `text` to at most `max_words` by dropping from the front.
 
-    Keeps whole sentences. If even the first is too long, cuts it at its last
-    comma or semicolon within the limit, or failing that between words.
+    The end is where new material tends to arrive, so it is what we keep: whole
+    sentences if any fit, otherwise the last words of the last sentence.
     """
     if len(text.split()) <= max_words:
         return text
-    kept: list[str] = []
     # A "..." is a gap from mishearing, not the end of a sentence.
-    for sentence in re.split(r"(?:(?<=[!?])|(?<=(?<!\.\.)\.)|(?<=[.!?]\"))\s+", text):
-        if len(" ".join([*kept, sentence]).split()) > max_words:
-            break
-        kept.append(sentence)
-    if kept:
-        return " ".join(kept)
-    head = " ".join(text.split()[:max_words])
-    clause = re.match(r".*[,;]", head)
-    return (clause.group() if clause else head).rstrip(",;:") + "."
+    sentences = re.split(r"(?:(?<=[!?])|(?<=(?<!\.\.)\.)|(?<=[.!?]\"))\s+", text)
+    while len(sentences) > 1 and len(" ".join(sentences).split()) > max_words:
+        del sentences[0]
+    rest = " ".join(" ".join(sentences).split()[-max_words:])
+    return rest[0].upper() + rest[1:]
 
 
 def simulate(
@@ -46,13 +41,15 @@ def simulate(
     mishear_rate: float = 0.0,
     tell_temperature: float = 0.9,
     recall_temperature: float = 0.7,
+    shorten_temperature: float = 0.3,
     memory_words: int = prompts.MEMORY_WORDS,
 ) -> Iterator[Version]:
     """Yield each new memory as it forms, starting with the witness's.
 
     A speaker must already hold a version; a later one replaces an earlier one.
-    Each listener keeps at most `memory_words` words. The witness's memory is the
-    event itself and is not cut.
+    Each listener keeps at most `memory_words` words: a longer memory is summarized
+    by the model, then trimmed if it is still too long. The witness's memory is the
+    event itself and is not shortened.
     """
     origin = Version(id=0, parent_id=None, holder=scenario.characters[0].name, text=scenario.event)
     memories = {origin.holder: origin}
@@ -68,7 +65,12 @@ def simulate(
             *prompts.recall(speaker, listener, heard, memory_words),
             temperature=recall_temperature,
         )
-        text = compress(recalled, memory_words)
+        summary = None
+        if len(recalled.split()) > memory_words:
+            summary = llm.complete(
+                *prompts.shorten(recalled, memory_words), temperature=shorten_temperature
+            )
+        text = trim_start(summary or recalled, memory_words)
         version = Version(
             id=version_id,
             parent_id=parent.id,
@@ -77,6 +79,7 @@ def simulate(
             told=told,
             heard=heard,
             recalled=recalled,
+            summary=summary,
             similarity=similarity(scenario.event, text),
         )
         memories[listener.name] = version

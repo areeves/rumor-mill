@@ -7,7 +7,8 @@ an event. Each hop makes two model calls:
 
 1. **Tell:** the speaker retells their memory in their own voice.
 2. **Recall:** the listener writes down, in a sentence or two, what they took from
-   it, cut to at most 30 words.
+   it. A memory over 30 words is summarized by the model, then trimmed from the
+   front if still too long.
 
 Only that memory is carried forward, so distortion accumulates.
 
@@ -25,7 +26,7 @@ docker compose run --rm cli
 
 The first run downloads the llama.cpp image and about 2.5 GB of model weights
 (Qwen3 4B, Q4_K_M). To watch the download: `docker compose logs -f llm`.
-On CPU, expect the 38 model calls to take several minutes.
+On CPU, expect the 38 or more model calls to take several minutes.
 
 The model server keeps running afterwards. Stop it with `docker compose down`.
 

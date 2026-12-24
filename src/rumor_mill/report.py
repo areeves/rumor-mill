@@ -13,7 +13,9 @@ def show_version(console: Console, v: Version, *, verbose: bool = False) -> None
     if verbose:
         console.print(f"[dim]told:  {escape(v.told or '')}\nheard: {escape(v.heard or '')}[/]")
     if verbose and v.recalled and v.recalled != v.text:
-        console.print(f"[dim]before cut: {escape(v.recalled)}[/]")
+        console.print(f"[dim]recalled: {escape(v.recalled)}[/]")
+        if v.summary and v.summary != v.text:
+            console.print(f"[dim]summary:  {escape(v.summary)}[/]")
     console.print(escape(v.text))
 
 
