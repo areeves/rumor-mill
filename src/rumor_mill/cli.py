@@ -5,7 +5,7 @@ import typer
 from openai import OpenAIError
 from rich.console import Console
 
-from . import report
+from . import prompts, report
 from .config import Settings
 from .llm import OpenAICompatibleLLM
 from .scenario import load_scenario
@@ -42,6 +42,7 @@ def run(
             "scenario": town.model_dump(),
             "model": settings.llm_model,
             "seed": seed,
+            "prompt_version": prompts.VERSION,
             "mishear": mishear,
             "temperature": temperature,
         },

@@ -1,6 +1,7 @@
 import random
 from pathlib import Path
 
+from rumor_mill import prompts
 from rumor_mill.llm import clean
 from rumor_mill.noise import mishear, similarity
 from rumor_mill.scenario import load_scenario
@@ -36,6 +37,13 @@ def test_chain_reaches_everyone_and_links_parents():
 def test_only_the_witness_sees_the_original():
     town, llm, _ = run_chain()
     assert [i for i, p in enumerate(llm.prompts) if town.event in p] == [0]
+
+
+def test_recall_is_not_told_who_is_involved():
+    town = load_scenario(SCENARIO)
+    speaker, listener = town.characters[:2]
+    text = "".join(prompts.recall(speaker, listener, "a pie is gone"))
+    assert speaker.name not in text and listener.name not in text
 
 
 def test_noise_and_cleanup():
