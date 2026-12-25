@@ -47,6 +47,15 @@ are about half as long, but copying did not clearly fall.
 | 007 | 3 | Name removed: no listener intrudes; pie becomes a stolen clock |
 | 008 | 4 | Cap 30: mayor turns thief, then the story stalls |
 | 009 | 4 | Cap 30: baker turns thief; cuts are rare |
+| 010 | 4 | GitHub runner: mayor hides a secret under pie |
+| 011 | 4 | GitHub runner: Agnes's ghost steals the pie |
+| 012 | 5 | Not merged: mill treasure, goats and a longshoreman |
+| 013 | 5 | Not merged: goats outwit the town |
+| 014 | 4 | Mishear 0.15: fisherman, baker's sister, lost squirrel |
+| 015 | 4 | Mishear 0.15: raccoon, goat and midnight chimes |
+| 016 | 4 | Mishear 0.15: a fight over who owns the dog |
+| 017 | 4 | Mishear 0.05 baseline: goat and cat |
+| 018 | 4 | Mishear 0.05 baseline: spy dog with keys |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
@@ -61,8 +70,13 @@ In order. Each is its own PR, so its effect can be seen separately.
    tends to sit in the second sentence, which the cut drops. A possible
    follow-up is to ask `recall` for exactly one sentence, so additions have to
    be worked into it.
-3. **Track named entities per version** in place of word overlap. *Why:* overlap
-   flattens near 7-18% and no longer tells versions apart.
+3. ~~Track named entities per version~~ Deferred ([PR #10](https://github.com/areeves/rumor-mill/pull/10),
+   closed): a listed set of words shows what survived but misses new arrivals,
+   and does not improve rumors. Revisit if the town version needs it.
+
+**Next:** make 0.15 the default mishear rate. In runs 014-018 it cut near-copy
+hops from 13 to 2 over three seeds, and stories stayed readable.
+
 4. Reword scenario traits as biases on facts.
 5. Try a higher mishear rate (0.1-0.15), or a base or lightly tuned model.
 
@@ -140,6 +154,10 @@ topologies. `Version.similarity` compares with the original event.
 
 ## Decisions so far
 
+- No LLM summarizing of long memories (PR #11): only 7 of 76 were over the limit.
+  It used prompt version 5, so the next prompt change should be 6.
+- No GitHub Actions workflow for model runs (PR #9): the owner runs them and
+  sends a tar of `runs/`.
 - llama.cpp server over Ollama: one service, downloads the model itself.
 - Qwen3 4B Q4_K_M: ungated, Apache 2.0, about 4B. Override via `.env`.
   Thinking is disabled per request.
@@ -149,6 +167,8 @@ topologies. `Version.similarity` compares with the original event.
 
 ## Gotchas
 
+- The same seed gives different text on different machines, so compare runs from
+  the same one.
 - Only `./runs` and `./scenarios` are mounted into `cli`. To replay a recorded
   run, copy it from `docs/runs/` into `runs/` first.
 - Recall temperature (0.7) and `max_tokens` (160) are code defaults, not CLI

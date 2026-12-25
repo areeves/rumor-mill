@@ -1,0 +1,94 @@
+{
+  "scenario": {
+    "title": "The missing pie",
+    "event": "On Tuesday afternoon, a cherry pie that Marta the baker had left cooling on her windowsill went missing. Agnes saw the mayor's dog trotting away with red paws.",
+    "characters": [
+      {
+        "name": "Agnes",
+        "traits": "sharp-eyed retired schoolteacher who notices everything."
+      },
+      {
+        "name": "Bert",
+        "traits": "hard of hearing butcher who never admits he missed something."
+      },
+      {
+        "name": "Clara",
+        "traits": "dramatic florist; every story needs more drama."
+      },
+      {
+        "name": "Dmitri",
+        "traits": "gloomy mailman who expects the worst."
+      },
+      {
+        "name": "Edna",
+        "traits": "holds a long grudge against the baker."
+      },
+      {
+        "name": "Felix",
+        "traits": "excitable handyman who exaggerates every number."
+      },
+      {
+        "name": "Greta",
+        "traits": "very forgetful and mixes up names."
+      },
+      {
+        "name": "Hollis",
+        "traits": "conspiracy-minded clockmaker; nothing is an accident."
+      },
+      {
+        "name": "Ines",
+        "traits": "hopeless romantic who sees love affairs everywhere."
+      },
+      {
+        "name": "Jasper",
+        "traits": "farmer who relates everything to his goats."
+      },
+      {
+        "name": "Kitty",
+        "traits": "runs the salon and adds juicy details."
+      },
+      {
+        "name": "Lionel",
+        "traits": "pompous town councillor who turns things into civic matters."
+      },
+      {
+        "name": "Mabel",
+        "traits": "superstitious; sees omens and ghosts."
+      },
+      {
+        "name": "Ned",
+        "traits": "fisherman who inflates the size of everything."
+      },
+      {
+        "name": "Opal",
+        "traits": "nervous pharmacist who fears crime waves."
+      },
+      {
+        "name": "Percy",
+        "traits": "amateur detective eager to name a suspect."
+      },
+      {
+        "name": "Quinn",
+        "traits": "bored barista who embellishes for entertainment."
+      },
+      {
+        "name": "Rosa",
+        "traits": "devoted friend of the baker, defensive of her."
+      },
+      {
+        "name": "Silas",
+        "traits": "old sailor who turns everything into a tall tale."
+      },
+      {
+        "name": "Tilda",
+        "traits": "editor of the town newsletter, loves a headline."
+      }
+    ]
+  },
+  "model": "Qwen/Qwen3-4B-GGUF",
+  "seed": 664063523,
+  "prompt_version": 4,
+  "mishear": 0.05,
+  "temperature": 0.9,
+  "memory_words": 30
+}
