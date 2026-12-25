@@ -306,8 +306,10 @@ Runs: [014](runs/014-mishear-15/), [015](runs/015-mishear-15-seed-2/),
 
 ## Traits as biases on facts
 
-Prompt version 4, cap 30, mishear 0.15, on the owner's machine. Only the traits
-in the scenario differ within each seed. Output differs from early on, so these
+Tried in [PR #14](https://github.com/areeves/rumor-mill/pull/14); the new traits
+were not adopted. Prompt version 4, cap 30, mishear 0.15, on the owner's machine.
+Only the traits in the scenario differ within each seed. The reworded traits are
+recorded in each new run's `meta.json`. Output differs from early on, so these
 are not exact A/B pairs.
 
 | Seed | Old traits | New traits | Near-copy hops, old / new |
@@ -331,8 +333,9 @@ are not exact A/B pairs.
 - **Cost:** the pie still goes early (a loaf in run 020, a cherry window in run
   021), and run 019 is muddled from about hop 8.
 
-**Verdict:** more new motives and characters, no change in copying. Worth
-keeping, but the gain is a judgement from reading three runs, not a measurement.
+**Verdict:** not adopted. There were more new motives and characters, but no
+change in copying, and the stronger biases push mutation harder than the next
+experiment (mixing two stories) calls for.
 
 **Found along the way:** `compress` treats the period in "Mr." as the end of a
 sentence, so at hop 18 of run 020 a memory ends "Baker's neighbor, Mr."

@@ -39,9 +39,9 @@ are about half as long, but copying did not clearly fall.
 The default mishear rate is now 0.15 (was 0.05 up to run 013): over three
 seeds it cut near-copy hops from 13 to 2 (runs 014-018 in `docs/findings.md`).
 
-Scenario traits are now worded as biases on facts (recommendation 4). Over three
-seeds this added motives and named characters but did not change copying (runs
-019-021).
+Rewording scenario traits as biases on facts was tried and not adopted
+(recommendation 4): over three seeds it added motives and named characters but
+did not change copying (runs 019-021).
 
 | Run | Prompt | Outcome |
 | --- | --- | --- |
@@ -63,9 +63,9 @@ seeds this added motives and named characters but did not change copying (runs
 | 016 | 4 | Mishear 0.15: a fight over who owns the dog |
 | 017 | 4 | Mishear 0.05 baseline: goat and cat |
 | 018 | 4 | Mishear 0.05 baseline: spy dog with keys |
-| 019 | 4 | New traits: florist's affair, hoofprints, a ghost dog |
-| 020 | 4 | New traits: the mayor's goat tackles the mayor |
-| 021 | 4 | New traits: a cherry window, an affair and Mrs. Hale |
+| 019 | 4 | Not adopted: florist's affair, hoofprints, a ghost dog |
+| 020 | 4 | Not adopted: the mayor's goat tackles the mayor |
+| 021 | 4 | Not adopted: a cherry window, an affair and Mrs. Hale |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
@@ -85,11 +85,13 @@ In order. Each is its own PR, so its effect can be seen separately.
    closed): a listed set of words shows what survived but misses new arrivals,
    and does not improve rumors. Revisit if the town version needs it.
 
-4. ~~Reword scenario traits as biases on facts~~ Done (runs 019-021). Some
-   biases rarely show, and some trait wording leaks into the story.
+4. ~~Reword scenario traits as biases on facts~~ Not adopted
+   ([PR #14](https://github.com/areeves/rumor-mill/pull/14), runs 019-021). Some
+   biases rarely showed, and some trait wording leaked into the story.
 
-**Next:** stop `compress` from splitting after "Mr.", "Mrs." and similar, which
-can leave a memory cut off mid-name (run 020, hop 18).
+**Next:** find out whether the model muddles two stories by itself when a
+listener hears both. Forced mutation may be pushing single-chain drift further
+than real gossip goes; crossed stories are a more natural source of it.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
