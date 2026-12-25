@@ -246,4 +246,38 @@ Data:
 these two runs it did not reduce copying, and it discarded some of the drift we
 want.
 
+## Prompt version 5: summarize long memories
+
+Version 5 was tried in [PR #11](https://github.com/areeves/rumor-mill/pull/11)
+and not merged. Version 4 drops whatever comes after the limit; version 5 had the model
+summarize a memory over 30 words, and drops leading sentences or words if the
+summary is still too long. The `tell` and `recall` prompts are unchanged.
+
+These ran on GitHub's runners (a trial workflow, [PR #9](https://github.com/areeves/rumor-mill/pull/9), not merged). Outputs there differ
+from the owner's machine from hop 2, so version 4 was run again as a baseline.
+
+| Run | Prompt | Seed | Over limit | Near-copy hops |
+| --- | --- | --- | --- | --- |
+| 010 | 4 (cut end) | 1588420454 | 2 of 19 | 1 |
+| 011 | 4 (cut end) | 664063523 | 1 of 19 | 4 |
+| 012 | 5 (summarize) | 1588420454 | 3 of 19 | 0 |
+| 013 | 5 (summarize) | 664063523 | 1 of 19 | 3 |
+
+- **Shortening is rare here.** Only 7 of 76 memories were over the limit, so the
+  method can only make a small difference.
+- **Summaries can still be too long.** Two of four were 33 words and were
+  trimmed, which removed "The mayor's dog" (run 012, hop 8) and "Marta led the"
+  (hop 13). Dropping leading words loses who did it.
+- **Stories:** 012 goes from a mill treasure to goats, a chest of gold and a
+  longshoreman named Jarek. 013 ends with goats outwitting Marta.
+- Run 012 matches 010 up to hop 7, then differs from the first summary. Run 013
+  differs from 011 at hop 9, before any summary, so runs are not fully repeatable
+  even on the runner.
+
+**Verdict:** not merged. Copying was slightly lower with each seed, but too
+little was shortened to credit the summaries.
+
+Runs: [010](runs/010-runner-cap-30/), [011](runs/011-runner-cap-30-seed-2/),
+[012](runs/012-summarize/), [013](runs/013-summarize-seed-2/).
+
 **Next:** see the recommendations in [AGENTS.md](../AGENTS.md).
