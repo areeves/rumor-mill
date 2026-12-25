@@ -51,3 +51,21 @@ def recall(
     )
     user = f'Gossip: "{heard}"'
     return system, user
+
+
+# Bump when the wording of `mix` changes; it is versioned apart from the chain.
+MIX_VERSION = 1
+
+
+def mix(first: str, second: str, max_words: int = MEMORY_WORDS) -> tuple[str, str]:
+    system = (
+        "Someone heard two pieces of town gossip a while ago. Write what they now "
+        "remember, as one piece of news.\n"
+        "Write one or two plain sentences, no more than "
+        f"{max_words} words in total. " + ANCHOR +
+        "If something is unclear, guess and state the guess as fact.\n"
+        "Never mention the listener or that anything was said or heard. Start "
+        "directly with the news, with no label."
+    )
+    user = f'First: "{first}"\nSecond: "{second}"'
+    return system, user

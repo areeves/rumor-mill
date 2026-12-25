@@ -2,8 +2,12 @@ from pathlib import Path
 
 import yaml
 
-from .models import Scenario
+from .models import MixScenario, Scenario
 
 
 def load_scenario(path: Path) -> Scenario:
     return Scenario.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+
+
+def load_mix_scenario(path: Path) -> MixScenario:
+    return MixScenario.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))

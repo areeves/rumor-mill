@@ -3,8 +3,9 @@ from pathlib import Path
 
 from rumor_mill import prompts
 from rumor_mill.llm import clean
+from rumor_mill.mix import mix
 from rumor_mill.noise import mishear, similarity
-from rumor_mill.scenario import load_scenario
+from rumor_mill.scenario import load_mix_scenario, load_scenario
 from rumor_mill.simulation import compress, simulate, strip_address
 from rumor_mill.topology import chain
 
@@ -100,3 +101,16 @@ def test_only_the_capped_memory_is_carried_forward():
     assert versions[1].recalled == "The dog ran. The mayor followed it home."
     # The second speaker is prompted with the cut memory only.
     assert llm.prompts[2].endswith("this news: The dog ran.")
+
+
+def test_mix_gives_each_listener_both_events_in_turn():
+    class Echo:
+        def complete(self, system, user, *, temperature):
+            return "Marta found the mayor's basket."
+
+    stories = load_mix_scenario(SCENARIO.parent / "two_events.yaml")
+    samples = list(mix(stories, Echo(), samples=2))
+    assert samples[0].heard == stories.events
+    assert samples[1].heard == stories.events[::-1]
+    # "Marta" and "found" come from the first event, "mayor" and "basket" from the second.
+    assert samples[0].kept == [2, 2]

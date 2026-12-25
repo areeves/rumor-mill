@@ -37,6 +37,7 @@ docker compose run --rm cli run --mishear 0.05    # lose fewer words (default 0.
 docker compose run --rm cli run --memory-words 20 # remember even less
 docker compose run --rm cli run --seed 42         # reuse a seed
 docker compose run --rm cli show                  # replay the latest run
+docker compose run --rm cli mix                   # do two stories muddle together?
 docker compose run --rm cli --help
 ```
 

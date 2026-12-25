@@ -129,6 +129,7 @@ mystery generator, translation refinement by pairwise voting.
 docker compose run --rm cli                     # run the default experiment
 docker compose run --rm cli run --length 5 -v   # short chain, show dialogue
 docker compose run --rm cli show                # replay latest run
+docker compose run --rm cli mix                 # probe: 10 listeners hear two events
 docker compose down                             # stop the model server
 pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 ```
@@ -140,13 +141,14 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 
 | File in `src/rumor_mill/` | Role |
 | --- | --- |
-| `cli.py` | Typer commands `run` and `show` |
+| `cli.py` | Typer commands `run`, `show` and `mix` |
 | `config.py` | `RUMOR_*` environment settings |
 | `scenario.py` | Load a scenario file |
-| `models.py` | `Scenario`, `Character`, `Version` |
-| `prompts.py` | `tell` and `recall` prompts |
+| `models.py` | `Scenario`, `Character`, `Version`, and the `mix` probe's models |
+| `prompts.py` | `tell`, `recall` and `mix` prompts |
 | `simulation.py` | Hop loop; a listener's newest memory replaces the old |
 | `topology.py` | Speaker/listener pairs (only `chain` so far) |
+| `mix.py` | Probe: does one listener muddle two events? Saves to `runs/mix/` |
 | `noise.py` | Word-dropping mishearing, Jaccard overlap metric |
 | `llm.py` | API client, output cleanup, retry on empty |
 | `store.py` | `runs/<timestamp>/meta.json` and `versions.jsonl` |
