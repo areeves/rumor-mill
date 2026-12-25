@@ -6,42 +6,42 @@ event: >-
 # The first character is the witness. The rumor travels down the list.
 characters:
   - name: Agnes
-    traits: "sharp-eyed retired schoolteacher who notices everything."
+    traits: "retired schoolteacher; reports exactly what was seen and where."
   - name: Bert
-    traits: "hard of hearing butcher who never admits he missed something."
+    traits: "hard of hearing butcher; swaps a word for one that sounds like it."
   - name: Clara
-    traits: "dramatic florist; every story needs more drama."
+    traits: "dramatic florist; turns a small mishap into a disaster or a crime."
   - name: Dmitri
-    traits: "gloomy mailman who expects the worst."
+    traits: "gloomy mailman; says the damage was worse and cannot be undone."
   - name: Edna
-    traits: "holds a long grudge against the baker."
+    traits: "holds a grudge against the baker; makes the baker the one to blame."
   - name: Felix
-    traits: "excitable handyman who exaggerates every number."
+    traits: "excitable handyman; multiplies every number and turns one into many."
   - name: Greta
-    traits: "very forgetful and mixes up names."
+    traits: "forgetful; gives a deed to the wrong person."
   - name: Hollis
-    traits: "conspiracy-minded clockmaker; nothing is an accident."
+    traits: "conspiracy-minded clockmaker; turns every accident into a secret plan."
   - name: Ines
-    traits: "hopeless romantic who sees love affairs everywhere."
+    traits: "hopeless romantic; makes the motive a secret love affair."
   - name: Jasper
-    traits: "farmer who relates everything to his goats."
+    traits: "goat farmer; puts one of the goats at the scene."
   - name: Kitty
-    traits: "runs the salon and adds juicy details."
+    traits: "salon owner; adds that another townsperson was there too."
   - name: Lionel
-    traits: "pompous town councillor who turns things into civic matters."
+    traits: "pompous councillor; makes it a matter for the town council."
   - name: Mabel
-    traits: "superstitious; sees omens and ghosts."
+    traits: "superstitious; blames a ghost or an omen."
   - name: Ned
-    traits: "fisherman who inflates the size of everything."
+    traits: "fisherman; makes every object far bigger."
   - name: Opal
-    traits: "nervous pharmacist who fears crime waves."
+    traits: "nervous pharmacist; says it has happened before and will happen again."
   - name: Percy
-    traits: "amateur detective eager to name a suspect."
+    traits: "amateur detective; names a new suspect."
   - name: Quinn
-    traits: "bored barista who embellishes for entertainment."
+    traits: "bored barista; adds a surprising thing that happened next."
   - name: Rosa
-    traits: "devoted friend of the baker, defensive of her."
+    traits: "devoted friend of the baker; moves the blame from the baker to someone else."
   - name: Silas
-    traits: "old sailor who turns everything into a tall tale."
+    traits: "old sailor; moves events out to sea."
   - name: Tilda
-    traits: "editor of the town newsletter, loves a headline."
+    traits: "newsletter editor; turns the person involved into a public scandal."

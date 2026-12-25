@@ -77,10 +77,9 @@ In order. Each is its own PR, so its effect can be seen separately.
    closed): a listed set of words shows what survived but misses new arrivals,
    and does not improve rumors. Revisit if the town version needs it.
 
-**Next:** make 0.15 the default mishear rate. In runs 014-018 it cut near-copy
-hops from 13 to 2 over three seeds, and stories stayed readable.
-
-4. Reword scenario traits as biases on facts.
+4. Reword scenario traits as biases on facts. **In review:** the traits are
+   reworded; runs with seeds 1588420454, 664063523 and 1460633820 are needed to
+   compare with runs 014-016.
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
 After the chain produces reliably good rumors, the fuller town version:
