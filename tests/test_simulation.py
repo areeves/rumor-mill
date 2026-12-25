@@ -82,6 +82,13 @@ def test_compress_ends_cleanly():
     assert compress("The dog took a... red pie, and left.", 6) == "The dog took a... red pie."
 
 
+def test_compress_keeps_titles_with_names():
+    text = "The mayor fell. A neighbor, Mr. Grimes, found the goat."
+    assert compress(text, 7) == "The mayor fell."
+    assert compress("We saw Mr. Grimes run off.", 3) == "We saw."
+    assert compress("Ask Dr. Hale. She knows.", 3) == "Ask Dr. Hale."
+
+
 def test_only_the_capped_memory_is_carried_forward():
     class Rambling:
         def __init__(self):
