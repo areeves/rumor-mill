@@ -1,0 +1,94 @@
+{
+  "scenario": {
+    "title": "The missing pie",
+    "event": "On Tuesday afternoon, a cherry pie that Marta the baker had left cooling on her windowsill went missing. Agnes saw the mayor's dog trotting away with red paws.",
+    "characters": [
+      {
+        "name": "Agnes",
+        "traits": "retired schoolteacher; reports exactly what was seen and where."
+      },
+      {
+        "name": "Bert",
+        "traits": "hard of hearing butcher; swaps a word for one that sounds like it."
+      },
+      {
+        "name": "Clara",
+        "traits": "dramatic florist; turns a small mishap into a disaster or a crime."
+      },
+      {
+        "name": "Dmitri",
+        "traits": "gloomy mailman; says the damage was worse and cannot be undone."
+      },
+      {
+        "name": "Edna",
+        "traits": "holds a grudge against the baker; makes the baker the one to blame."
+      },
+      {
+        "name": "Felix",
+        "traits": "excitable handyman; multiplies every number and turns one into many."
+      },
+      {
+        "name": "Greta",
+        "traits": "forgetful; gives a deed to the wrong person."
+      },
+      {
+        "name": "Hollis",
+        "traits": "conspiracy-minded clockmaker; turns every accident into a secret plan."
+      },
+      {
+        "name": "Ines",
+        "traits": "hopeless romantic; makes the motive a secret love affair."
+      },
+      {
+        "name": "Jasper",
+        "traits": "goat farmer; puts one of the goats at the scene."
+      },
+      {
+        "name": "Kitty",
+        "traits": "salon owner; adds that another townsperson was there too."
+      },
+      {
+        "name": "Lionel",
+        "traits": "pompous councillor; makes it a matter for the town council."
+      },
+      {
+        "name": "Mabel",
+        "traits": "superstitious; blames a ghost or an omen."
+      },
+      {
+        "name": "Ned",
+        "traits": "fisherman; makes every object far bigger."
+      },
+      {
+        "name": "Opal",
+        "traits": "nervous pharmacist; says it has happened before and will happen again."
+      },
+      {
+        "name": "Percy",
+        "traits": "amateur detective; names a new suspect."
+      },
+      {
+        "name": "Quinn",
+        "traits": "bored barista; adds a surprising thing that happened next."
+      },
+      {
+        "name": "Rosa",
+        "traits": "devoted friend of the baker; moves the blame from the baker to someone else."
+      },
+      {
+        "name": "Silas",
+        "traits": "old sailor; moves events out to sea."
+      },
+      {
+        "name": "Tilda",
+        "traits": "newsletter editor; turns the person involved into a public scandal."
+      }
+    ]
+  },
+  "model": "Qwen/Qwen3-4B-GGUF",
+  "seed": 1588420454,
+  "prompt_version": 4,
+  "mishear": 0.15,
+  "temperature": 0.9,
+  "memory_words": 30
+}
