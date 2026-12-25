@@ -39,6 +39,10 @@ are about half as long, but copying did not clearly fall.
 The default mishear rate is now 0.15 (was 0.05 up to run 013): over three
 seeds it cut near-copy hops from 13 to 2 (runs 014-018 in `docs/findings.md`).
 
+Scenario traits are now worded as biases on facts (recommendation 4). Over three
+seeds this added motives and named characters but did not change copying (runs
+019-021).
+
 | Run | Prompt | Outcome |
 | --- | --- | --- |
 | 001 | 1 | Collapsed into narration about the listeners by hop 7 |
@@ -59,10 +63,14 @@ seeds it cut near-copy hops from 13 to 2 (runs 014-018 in `docs/findings.md`).
 | 016 | 4 | Mishear 0.15: a fight over who owns the dog |
 | 017 | 4 | Mishear 0.05 baseline: goat and cat |
 | 018 | 4 | Mishear 0.05 baseline: spy dog with keys |
+| 019 | 4 | New traits: florist's affair, hoofprints, a ghost dog |
+| 020 | 4 | New traits: the mayor's goat tackles the mayor |
+| 021 | 4 | New traits: a cherry window, an affair and Mrs. Hale |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
-003 used 1460633820 and 009 used 66406352.
+003 used 1460633820 and 009 used 66406352. Runs 014 and 019 use 1588420454;
+015, 017 and 020 use 664063523; 016, 018 and 021 use 1460633820.
 
 ## Recommendations
 
@@ -77,9 +85,12 @@ In order. Each is its own PR, so its effect can be seen separately.
    closed): a listed set of words shows what survived but misses new arrivals,
    and does not improve rumors. Revisit if the town version needs it.
 
-4. Reword scenario traits as biases on facts. **In review:** the traits are
-   reworded; runs with seeds 1588420454, 664063523 and 1460633820 are needed to
-   compare with runs 014-016.
+4. ~~Reword scenario traits as biases on facts~~ Done (runs 019-021). Some
+   biases rarely show, and some trait wording leaks into the story.
+
+**Next:** stop `compress` from splitting after "Mr.", "Mrs." and similar, which
+can leave a memory cut off mid-name (run 020, hop 18).
+
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
 After the chain produces reliably good rumors, the fuller town version:
@@ -107,6 +118,8 @@ mystery generator, translation refinement by pairwise voting.
 - Character traits show up best as new actors or motives (a romance, goats, a
   suspicious mayor's wife).
 - A story with nobody doing anything does not recover.
+- Wording in a trait can be repeated as part of the news ("townsperson", "new
+  suspect").
 
 ## Workflow
 

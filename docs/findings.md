@@ -304,4 +304,40 @@ Runs: [014](runs/014-mishear-15/), [015](runs/015-mishear-15-seed-2/),
 [016](runs/016-mishear-15-seed-3/), [017](runs/017-mishear-05-seed-2/),
 [018](runs/018-mishear-05-seed-3/).
 
+## Traits as biases on facts
+
+Prompt version 4, cap 30, mishear 0.15, on the owner's machine. Only the traits
+in the scenario differ within each seed. Output differs from early on, so these
+are not exact A/B pairs.
+
+| Seed | Old traits | New traits | Near-copy hops, old / new |
+| --- | --- | --- | --- |
+| 1588420454 | run 014 | run 019 | 0 / 2 |
+| 664063523 | run 015 | run 020 | 0 / 0 |
+| 1460633820 | run 016 | run 021 | 2 / 0 |
+
+- **Copying is unchanged:** 2 near-copy hops in total before and after.
+- **Some biases work reliably.** Clara's drama, Ines's love affair and Mabel's
+  omen show up in what was said in all three runs. Jasper's goat appears in two,
+  and in run 020 it carries the rest of the story.
+- **Others rarely do.** Felix never adds a number. Silas goes to sea only in
+  run 019, and Edna blames the baker only in run 021.
+- **New people get names:** Mrs. Hale (run 021) and Mr. Grimes (run 020). Runs
+  014-016 have no new named person.
+- **Trait wording leaks into the story:** "another townsperson" became "a
+  townsperson" who confirms things (run 020), Percy's "new suspect" was said
+  word for word (run 021), and Ned's "bigger" turned into everything seeming
+  "twice as big" (run 021).
+- **Cost:** the pie still goes early (a loaf in run 020, a cherry window in run
+  021), and run 019 is muddled from about hop 8.
+
+**Verdict:** more new motives and characters, no change in copying. Worth
+keeping, but the gain is a judgement from reading three runs, not a measurement.
+
+**Found along the way:** `compress` treats the period in "Mr." as the end of a
+sentence, so at hop 18 of run 020 a memory ends "Baker's neighbor, Mr."
+
+Runs: [019](runs/019-traits/), [020](runs/020-traits-seed-2/),
+[021](runs/021-traits-seed-3/).
+
 **Next:** see the recommendations in [AGENTS.md](../AGENTS.md).
