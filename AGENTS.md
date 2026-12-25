@@ -36,6 +36,9 @@ for in `recall` and enforced by `compress`; `recalled` keeps the uncut text.
 Runs 008 and 009 record the effect: memories
 are about half as long, but copying did not clearly fall.
 
+The default mishear rate is now 0.15 (was 0.05 up to run 013): over three
+seeds it cut near-copy hops from 13 to 2 (runs 014-018 in `docs/findings.md`).
+
 | Run | Prompt | Outcome |
 | --- | --- | --- |
 | 001 | 1 | Collapsed into narration about the listeners by hop 7 |
@@ -64,7 +67,7 @@ In order. Each is its own PR, so its effect can be seen separately.
 3. **Track named entities per version** in place of word overlap. *Why:* overlap
    flattens near 7-18% and no longer tells versions apart.
 4. Reword scenario traits as biases on facts.
-5. Try a higher mishear rate (0.1-0.15), or a base or lightly tuned model.
+5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
 After the chain produces reliably good rumors, the fuller town version:
 

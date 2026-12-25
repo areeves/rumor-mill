@@ -33,7 +33,7 @@ The model server keeps running afterwards. Stop it with `docker compose down`.
 
 ```sh
 docker compose run --rm cli run --length 5 -v     # short chain, show dialogue
-docker compose run --rm cli run --mishear 0.15    # lose more words in transit
+docker compose run --rm cli run --mishear 0.05    # lose fewer words (default 0.15)
 docker compose run --rm cli run --memory-words 20 # remember even less
 docker compose run --rm cli run --seed 42         # reuse a seed
 docker compose run --rm cli show                  # replay the latest run

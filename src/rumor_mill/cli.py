@@ -23,7 +23,7 @@ RUNS = typer.Option(Path("runs"), help="Where run logs are kept.")
 def run(
     scenario: Path = typer.Option(Path("scenarios/missing_pie.yaml"), help="Scenario file."),
     length: int = typer.Option(None, min=2, help="Use only the first N characters."),
-    mishear: float = typer.Option(0.05, min=0, max=1, help="Chance each word is lost."),
+    mishear: float = typer.Option(0.15, min=0, max=1, help="Chance each word is lost."),
     temperature: float = typer.Option(0.9, min=0, help="Temperature for retelling."),
     memory_words: int = typer.Option(
         prompts.MEMORY_WORDS, min=1, help="Most words a listener remembers."
