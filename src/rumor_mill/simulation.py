@@ -16,6 +16,11 @@ def strip_address(text: str, name: str) -> str:
     return rest[0].upper() + rest[1:]
 
 
+# A period after one of these does not end a sentence.
+TITLES = ("Mr", "Mrs", "Ms", "Dr", "St")
+NOT_TITLE = "".join(rf"(?<!\b{title}\.)" for title in TITLES)
+
+
 def compress(text: str, max_words: int) -> str:
     """Cut `text` to at most `max_words`, ending as cleanly as possible.
 
@@ -26,13 +31,18 @@ def compress(text: str, max_words: int) -> str:
         return text
     kept: list[str] = []
     # A "..." is a gap from mishearing, not the end of a sentence.
-    for sentence in re.split(r"(?:(?<=[!?])|(?<=(?<!\.\.)\.)|(?<=[.!?]\"))\s+", text):
+    ends = rf"(?:(?<=[!?])|(?<=(?<!\.\.)\.){NOT_TITLE}|(?<=[.!?]\"))\s+"
+    for sentence in re.split(ends, text):
         if len(" ".join([*kept, sentence]).split()) > max_words:
             break
         kept.append(sentence)
     if kept:
         return " ".join(kept)
-    head = " ".join(text.split()[:max_words])
+    words = text.split()[:max_words]
+    # Do not end on a title whose name was cut off.
+    while len(words) > 1 and words[-1].removesuffix(".") in TITLES:
+        words.pop()
+    head = " ".join(words)
     clause = re.match(r".*[,;]", head)
     return (clause.group() if clause else head).rstrip(",;:") + "."
 
