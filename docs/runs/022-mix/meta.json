@@ -1,0 +1,14 @@
+{
+  "scenario": {
+    "title": "Flour and baskets",
+    "events": [
+      "On Monday morning, Marta the baker found a sack of flour split open on her back step.",
+      "Late on Monday night, the mayor was seen walking behind the library carrying a covered basket."
+    ]
+  },
+  "model": "Qwen/Qwen3-4B-GGUF",
+  "seed": 1588420454,
+  "mix_version": 1,
+  "temperature": 0.7,
+  "memory_words": 30
+}

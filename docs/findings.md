@@ -344,3 +344,26 @@ Runs: [019](runs/019-traits/), [020](runs/020-traits-seed-2/),
 [021](runs/021-traits-seed-3/).
 
 **Next:** see the recommendations in [AGENTS.md](../AGENTS.md).
+
+## Mixing two events
+
+`rumor-mill mix` gives each listener two unrelated events and asks for one
+memory, with no retelling, mishearing or character bias. Mix prompt version 1,
+temperature 0.7, 10 listeners per seed, on the owner's machine. The order of the
+events alternates.
+
+- **No muddling:** all 20 replies, before the cut, report both events separately,
+  close to their original wording. None moves a person, object or place from one
+  to the other, or adds anything.
+- **The cut drops a story:** 9 of the 10 listeners given the mayor first replied
+  in 31 words, one over the limit, and the cut removed Marta. The 10 given Marta
+  first kept both.
+
+**Verdict:** shown both stories at once, the model does not confuse them, even
+though the prompt allows swapping and guessing. Any muddling has to come from
+code.
+
+Runs: [022](runs/022-mix/) (seed 1588420454),
+[023](runs/023-mix-seed-2/) (seed 664063523). These hold `samples.jsonl`, one
+line per listener, and `show` cannot replay them.
+
