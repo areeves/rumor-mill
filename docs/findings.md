@@ -280,4 +280,28 @@ little was shortened to credit the summaries.
 Runs: [010](runs/010-runner-cap-30/), [011](runs/011-runner-cap-30-seed-2/),
 [012](runs/012-summarize/), [013](runs/013-summarize-seed-2/).
 
+## Higher mishear rate (0.15)
+
+Prompt version 4, cap 30, on the owner's machine. Only the mishear rate differs
+within each seed.
+
+| Seed | Near-copy hops at 0.05 | Near-copy hops at 0.15 |
+| --- | --- | --- |
+| 1588420454 | 5 (run 008) | 0 (run 014) |
+| 664063523 | 6 (run 017) | 0 (run 015) |
+| 1460633820 | 2 (run 018) | 2 (run 016) |
+
+- **Much less copying** on two seeds, no change on the third.
+- **Stories stayed readable:** no "..." reached a memory.
+- **Better drift:** 014 ends with the baker's sister, a fisherman's boots and a
+  missing squirrel; 015 has a raccoon, a goat and midnight chimes; 016 turns into
+  a fight between the baker and a fisherman over who owns the dog.
+- **Cost:** original facts can go quickly, and 014 and 015 end with no pie.
+
+**Verdict:** the best single change for copying so far, on three seeds.
+
+Runs: [014](runs/014-mishear-15/), [015](runs/015-mishear-15-seed-2/),
+[016](runs/016-mishear-15-seed-3/), [017](runs/017-mishear-05-seed-2/),
+[018](runs/018-mishear-05-seed-3/).
+
 **Next:** see the recommendations in [AGENTS.md](../AGENTS.md).

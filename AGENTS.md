@@ -51,6 +51,11 @@ are about half as long, but copying did not clearly fall.
 | 011 | 4 | GitHub runner: Agnes's ghost steals the pie |
 | 012 | 5 | Not merged: mill treasure, goats and a longshoreman |
 | 013 | 5 | Not merged: goats outwit the town |
+| 014 | 4 | Mishear 0.15: fisherman, baker's sister, lost squirrel |
+| 015 | 4 | Mishear 0.15: raccoon, goat and midnight chimes |
+| 016 | 4 | Mishear 0.15: a fight over who owns the dog |
+| 017 | 4 | Mishear 0.05 baseline: goat and cat |
+| 018 | 4 | Mishear 0.05 baseline: spy dog with keys |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
@@ -69,10 +74,8 @@ In order. Each is its own PR, so its effect can be seen separately.
    closed): a listed set of words shows what survived but misses new arrivals,
    and does not improve rumors. Revisit if the town version needs it.
 
-**Next:** go after copying, where stories stall. First try `--mishear 0.15` on
-several seeds (needs no code). If that is not enough, have code force a change
-when a memory nearly repeats the last one. Near-copy hops ranged from 1 to 4
-between seeds on the same code, so two runs per setting are too few.
+**Next:** make 0.15 the default mishear rate. In runs 014-018 it cut near-copy
+hops from 13 to 2 over three seeds, and stories stayed readable.
 
 4. Reword scenario traits as biases on facts.
 5. Try a higher mishear rate (0.1-0.15), or a base or lightly tuned model.
