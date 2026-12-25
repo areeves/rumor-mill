@@ -66,8 +66,8 @@ did not change copying (runs 019-021).
 | 019 | 4 | Not adopted: florist's affair, hoofprints, a ghost dog |
 | 020 | 4 | Not adopted: the mayor's goat tackles the mayor |
 | 021 | 4 | Not adopted: a cherry window, an affair and Mrs. Hale |
-| 022 | mix 1 | Two events: both repeated; the cut drops one in 4 of 10 |
-| 023 | mix 1 | Two events: both repeated; the cut drops one in 5 of 10 |
+| 022 | mix 1 | Two events: both repeated; the cut drops one in 5 of 10 |
+| 023 | mix 1 | Two events: both repeated; the cut drops one in 4 of 10 |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
