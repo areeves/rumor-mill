@@ -24,7 +24,7 @@ distorts. Success means amusing, traceable drift, not accuracy.
 
 ## Current state
 
-*Last updated 2026-12-25.*
+*Last updated 2026-12-26.*
 
 Iteration 1 works: a single chain of 20 characters, two model calls per hop
 (tell, recall). Prompts are at version 4. A leading "Name," is now removed from
@@ -68,6 +68,14 @@ did not change copying (runs 019-021).
 | 021 | 4 | Not adopted: a cherry window, an affair and Mrs. Hale |
 | 022 | mix 1 | Two events: both repeated; the cut drops one in 5 of 10 |
 | 023 | mix 1 | Two events: both repeated; the cut drops one in 4 of 10 |
+| 024, 027, 030 | town 1 | With facts: every reading differs |
+| 025, 028, 031 | town 1 | No facts: readings cluster |
+| 026, 029, 032 | town 1 | Chain: settles early |
+| 033 | town 1 | Qwen3.5, no facts: bolder motives |
+| 034 | town 1 | Qwen3.5 chain, stopped at 21 readings |
+| 035, 037, 039 | town 1 | Qwen3.5 with facts: motives and culprits |
+| 036 | town 1 | Qwen3.5 chain: keeps changing, ends muddled |
+| 038 | town 1 | Qwen3.5, no facts, stopped at 38 readings |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
@@ -94,9 +102,12 @@ In order. Each is its own PR, so its effect can be seen separately.
 The probe for this (`mix`, runs 022 and 023) found no muddling: the model
 repeats both events, so mixing has to be done by code.
 
-**Next:** have code swap a name, object or place between two memories before the
-model sees them. Writing the events as separate parts (who, did what, where)
-avoids having to split sentences.
+`town` (owner's idea, runs 024-039): people read a rumor against their own few
+facts, and the same news gets 20 different readings. Qwen3.5 4B reinterprets
+more than Qwen3 4B and its chain does not settle, but it garbles more.
+
+**Next:** pass each reading to two or three people, so that different versions
+travel side by side and meet. Consider making Qwen3.5 4B the default first.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
@@ -150,6 +161,7 @@ docker compose run --rm cli                     # run the default experiment
 docker compose run --rm cli run --length 5 -v   # short chain, show dialogue
 docker compose run --rm cli show                # replay latest run
 docker compose run --rm cli mix                 # probe: 10 listeners hear two events
+docker compose run --rm cli town [--chain]      # news read against what people know
 docker compose down                             # stop the model server
 pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 ```
@@ -161,7 +173,7 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 
 | File in `src/rumor_mill/` | Role |
 | --- | --- |
-| `cli.py` | Typer commands `run`, `show` and `mix` |
+| `cli.py` | Typer commands `run`, `show`, `mix` and `town` |
 | `config.py` | `RUMOR_*` environment settings |
 | `scenario.py` | Load a scenario file |
 | `models.py` | `Scenario`, `Character`, `Version`, and the `mix` probe's models |
@@ -169,6 +181,7 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 | `simulation.py` | Hop loop; a listener's newest memory replaces the old |
 | `topology.py` | Speaker/listener pairs (only `chain` so far) |
 | `mix.py` | Probe: does one listener muddle two events? Saves to `runs/mix/` |
+| `town.py` | News read against each person's memory. Saves to `runs/town/` |
 | `noise.py` | Word-dropping mishearing, Jaccard overlap metric |
 | `llm.py` | API client, output cleanup, retry on empty |
 | `store.py` | `runs/<timestamp>/meta.json` and `versions.jsonl` |

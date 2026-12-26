@@ -10,10 +10,11 @@ from . import prompts, report
 from .config import Settings
 from .llm import OpenAICompatibleLLM
 from .mix import mix as mix_stories
-from .scenario import load_mix_scenario, load_scenario
+from .scenario import load_mix_scenario, load_scenario, load_town_scenario
 from .simulation import simulate
 from .store import RunLog
 from .topology import chain
+from .town import CUT_WORDS, spread
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Watch a rumor mutate as it spreads.")
 console = Console()
@@ -113,6 +114,55 @@ def mix(
                 f"{sample.kept[0]} and {sample.kept[1]}[/]"
             )
             console.print(escape(sample.text))
+    except (OpenAIError, RuntimeError) as error:
+        console.print(f"[red]Model call failed:[/] {error}")
+        console.print(f"Partial run saved in {log.path}")
+        raise typer.Exit(1)
+    console.print(f"\n[dim]{llm.calls} model calls. Saved in {log.path}[/]")
+
+
+@app.command()
+def town(
+    scenario: Path = typer.Option(Path("scenarios/town.yaml"), help="Scenario file."),
+    pass_on: bool = typer.Option(
+        False, "--chain", help="Pass each reading on, not the original rumor."
+    ),
+    background: bool = typer.Option(True, help="Give people their own facts."),
+    temperature: float = typer.Option(0.7, min=0, help="Temperature for readings."),
+    seed: int = typer.Option(None, help="Random if omitted."),
+    runs: Path = typer.Option(Path("runs/town"), help="Where run logs are kept."),
+) -> None:
+    """See what the same news means to people who know different things."""
+    people = load_town_scenario(scenario)
+    seed = random.randrange(2**31) if seed is None else seed
+    settings = Settings()
+    llm = OpenAICompatibleLLM(settings, seed=seed)
+    log = RunLog.create(
+        runs,
+        {
+            "scenario": people.model_dump(),
+            "model": settings.llm_model,
+            "seed": seed,
+            "town_version": prompts.TOWN_VERSION,
+            "temperature": temperature,
+            "chain": pass_on,
+            "background": background,
+            "memory_words": prompts.MEMORY_WORDS,
+            "cut_words": CUT_WORDS,
+        },
+    )
+    console.print(f"[dim]{people.title} | {settings.llm_model} | seed {seed}[/]")
+    rumor = 0
+    try:
+        for reading in spread(
+            people, llm, chain=pass_on, background=background, temperature=temperature
+        ):
+            with (log.path / "readings.jsonl").open("a", encoding="utf-8") as f:
+                f.write(reading.model_dump_json() + "\n")
+            if reading.rumor != rumor:
+                rumor = reading.rumor
+                console.print(f"\n[bold]Rumor {rumor}:[/] {escape(people.rumors[rumor - 1])}")
+            console.print(f"[bold]{escape(reading.holder)}:[/] {escape(reading.text)}")
     except (OpenAIError, RuntimeError) as error:
         console.print(f"[red]Model call failed:[/] {error}")
         console.print(f"Partial run saved in {log.path}")

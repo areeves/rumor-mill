@@ -1,0 +1,199 @@
+{
+  "scenario": {
+    "title": "What people know",
+    "rumors": [
+      "Late on Monday night, the mayor was seen walking behind the library carrying a covered basket.",
+      "Marta the baker did not open her shop on Tuesday morning."
+    ],
+    "people": [
+      {
+        "name": "Agnes",
+        "knows": [
+          "A stray cat had kittens behind the library last week.",
+          "The mayor has been buying milk at odd hours.",
+          "Marta is allergic to cats.",
+          "Dmitri walks past the library every evening."
+        ]
+      },
+      {
+        "name": "Bert",
+        "knows": [
+          "The mayor ordered three pounds of sausages and asked me not to mention it.",
+          "Marta owes me money for lard.",
+          "The mayor is supposed to be on a strict diet.",
+          "Lionel wants to be mayor."
+        ]
+      },
+      {
+        "name": "Clara",
+        "knows": [
+          "The mayor bought a dozen red roses on Monday.",
+          "Marta blushes whenever the mayor comes into her shop.",
+          "The mayor's wife is away visiting her sister.",
+          "Ines cannot keep a secret."
+        ]
+      },
+      {
+        "name": "Dmitri",
+        "knows": [
+          "Marta has been getting letters from a bank in the city.",
+          "The mayor's signature was on a thick envelope I delivered to Marta.",
+          "The library roof is close to collapsing.",
+          "Edna complains about everyone."
+        ]
+      },
+      {
+        "name": "Edna",
+        "knows": [
+          "Marta once sold me a stale loaf and would not take it back.",
+          "The mayor always takes Marta's side.",
+          "Marta closes her shop whenever she feels like it.",
+          "Rosa will defend Marta no matter what."
+        ]
+      },
+      {
+        "name": "Felix",
+        "knows": [
+          "I fixed the lock on the library's back door, and the mayor asked for a spare key.",
+          "Marta's oven broke on Monday afternoon.",
+          "The mayor cannot cook at all.",
+          "Silas sleeps on the library bench when he has had too much."
+        ]
+      },
+      {
+        "name": "Greta",
+        "knows": [
+          "Marta's mother has been very ill in the next town.",
+          "The mayor is Marta's cousin.",
+          "The library is holding a bake sale soon.",
+          "Opal sells sleeping drops to half the town."
+        ]
+      },
+      {
+        "name": "Hollis",
+        "knows": [
+          "The mayor wants to sell the library land to a developer.",
+          "There is an old cellar under the library.",
+          "Marta refused to sign the mayor's petition.",
+          "Tilda prints whatever the mayor tells her."
+        ]
+      },
+      {
+        "name": "Ines",
+        "knows": [
+          "Someone has been leaving poems in the library's returns box.",
+          "The mayor borrowed a book of love poetry.",
+          "Marta has been wearing a new scarf.",
+          "Jasper has been lonely since spring."
+        ]
+      },
+      {
+        "name": "Jasper",
+        "knows": [
+          "One of my goats went missing on Sunday near the library.",
+          "The mayor hates my goats.",
+          "Marta feeds stale bread to any animal that turns up.",
+          "Bert would turn anything into sausages."
+        ]
+      },
+      {
+        "name": "Kitty",
+        "knows": [
+          "Marta told me she is planning a surprise for someone.",
+          "The mayor's birthday is on Wednesday.",
+          "The mayor has been dyeing his hair.",
+          "Clara exaggerates everything."
+        ]
+      },
+      {
+        "name": "Lionel",
+        "knows": [
+          "The town council's petty cash is short this month.",
+          "The mayor has been working late behind closed doors.",
+          "Marta applied for a permit to move her bakery.",
+          "Percy takes his detective games too seriously."
+        ]
+      },
+      {
+        "name": "Mabel",
+        "knows": [
+          "An owl has been calling over the library, which means a death is coming.",
+          "The old librarian is said to haunt the back alley.",
+          "Marta spilled salt on Sunday.",
+          "The mayor laughs at omens."
+        ]
+      },
+      {
+        "name": "Ned",
+        "knows": [
+          "The mayor bought fishing bait from me on Monday.",
+          "There is a pond behind the library where fishing is forbidden.",
+          "Marta's brother is a sailor who is due home.",
+          "Felix borrows tools and never returns them."
+        ]
+      },
+      {
+        "name": "Opal",
+        "knows": [
+          "Marta picked up fever medicine on Monday.",
+          "The mayor asked me for bandages and said they were not for him.",
+          "There is a bad flu going around.",
+          "Mabel believes anything an owl tells her."
+        ]
+      },
+      {
+        "name": "Percy",
+        "knows": [
+          "Money has gone missing from the town hall.",
+          "I saw fresh digging behind the library.",
+          "The mayor wears his big coat only when he is hiding something.",
+          "Marta was up with her lights on past midnight on Monday."
+        ]
+      },
+      {
+        "name": "Quinn",
+        "knows": [
+          "The mayor and Marta argued in my cafe last Friday.",
+          "Marta says she is tired of this town.",
+          "The mayor orders two coffees and takes both to the library.",
+          "Kitty invents half of what she says."
+        ]
+      },
+      {
+        "name": "Rosa",
+        "knows": [
+          "Marta has not been sleeping well and I am worried about her.",
+          "The mayor has been very kind to Marta since her dog died.",
+          "Edna holds a grudge against Marta.",
+          "Marta found an abandoned puppy last week."
+        ]
+      },
+      {
+        "name": "Silas",
+        "knows": [
+          "Smugglers once used a tunnel that comes out behind the library.",
+          "The mayor's grandfather was a smuggler.",
+          "Marta buys rum from a man at the docks.",
+          "Ned's fish get bigger every time he tells it."
+        ]
+      },
+      {
+        "name": "Tilda",
+        "knows": [
+          "The mayor promised me a big announcement on Wednesday.",
+          "Marta has ordered an advertisement but will not say what for.",
+          "The library is applying for a grant.",
+          "Hollis thinks everything is a plot."
+        ]
+      }
+    ]
+  },
+  "model": "Qwen/Qwen3-4B-GGUF",
+  "seed": 664063523,
+  "town_version": 1,
+  "temperature": 0.7,
+  "chain": true,
+  "background": true,
+  "memory_words": 30,
+  "cut_words": 40
+}

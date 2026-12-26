@@ -40,6 +40,35 @@ class MixSample(BaseModel):
     """For each event, how many words found only in it are still in `text`."""
 
 
+class Person(BaseModel):
+    name: str
+    knows: list[str]
+    """What they know before hearing any rumor."""
+
+
+class TownScenario(BaseModel):
+    """Rumors, in the order they go round, and the people who hear them."""
+
+    title: str
+    rumors: list[str] = Field(min_length=1)
+    people: list[Person] = Field(min_length=1)
+
+
+class Reading(BaseModel):
+    """What one person took a piece of news to mean."""
+
+    id: int
+    rumor: int
+    """Which rumor, counting from 1."""
+    holder: str
+    heard: str
+    memory: list[str]
+    """What the person knew when they heard it."""
+    recalled: str
+    text: str
+    """`recalled` cut to the word limit; added to their memory."""
+
+
 class Version(BaseModel):
     """One character's memory of the rumor. `parent_id` forms the family tree."""
 
