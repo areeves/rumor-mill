@@ -367,3 +367,45 @@ Runs: [022](runs/022-mix/) (seed 1588420454),
 [023](runs/023-mix-seed-2/) (seed 664063523). These hold `samples.jsonl`, one
 line per listener, and `show` cannot replay them.
 
+## Reading news against what people know
+
+`rumor-mill town`, town prompt version 1, temperature 0.7, on the owner's
+machine. Twenty people with four facts each read two rumors. See
+`scenarios/town.yaml`.
+
+| Runs | Model | Setting | Seeds |
+| --- | --- | --- | --- |
+| 024, 027, 030 | Qwen3 4B | everyone hears the original | 1588420454, 664063523, 1460633820 |
+| 025, 028, 031 | Qwen3 4B | the same, no facts | as above |
+| 026, 029, 032 | Qwen3 4B | passed down a chain | as above |
+| 033 | Qwen3.5 4B | original, no facts | 1588420454 |
+| 034 | Qwen3.5 4B | chain, **stopped after 21 readings** | 1588420454 |
+
+The other Qwen3.5 runs did not finish or were not saved, so there is **no
+Qwen3.5 run where everyone hears the original with their facts**. The models
+have not been compared on the main question.
+
+- **Knowledge changes the meaning (Qwen3):** with facts, all 20 readings of each
+  rumor differ in all three seeds, and they draw on the reader's own facts. The
+  basket holds roses, hides a diet, or points to a smuggling tunnel. Without
+  facts, readings cluster around "a possible event or delivery" (14-20 distinct
+  texts, many differing only slightly).
+- **The second rumor is coloured:** Agnes concludes Marta stayed shut because of
+  her cat allergy and the kittens, which no single fact or rumor says. Many
+  readings of the second rumor bring in the mayor or the basket, though this
+  also happens without facts.
+- **Mostly connecting, not reinterpreting:** nearly every reading is hedged
+  ("possibly", "likely"), despite "State it as fact". Many are the rumor with
+  one fact attached.
+- **Chains settle early (Qwen3):** 8-9 near copies of 20 on the first rumor and
+  12-13 on the second. The first reader, Agnes in every run, sets the frame.
+  Later readers sometimes add a fact to a growing list and rarely drop one.
+- **Qwen3.5 is bolder but slower:** even without facts it supplies motives such
+  as theft, and its one chain rewrites far more, ending muddled. It took about
+  30 seconds per reading in run 033.
+
+**Verdict:** the premise works when many people read the same news. A single
+chain still converges.
+
+Runs: `docs/runs/024-town/` to `docs/runs/034-town/`.
+

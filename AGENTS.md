@@ -24,7 +24,7 @@ distorts. Success means amusing, traceable drift, not accuracy.
 
 ## Current state
 
-*Last updated 2026-12-25.*
+*Last updated 2026-12-26.*
 
 Iteration 1 works: a single chain of 20 characters, two model calls per hop
 (tell, recall). Prompts are at version 4. A leading "Name," is now removed from
@@ -68,6 +68,11 @@ did not change copying (runs 019-021).
 | 021 | 4 | Not adopted: a cherry window, an affair and Mrs. Hale |
 | 022 | mix 1 | Two events: both repeated; the cut drops one in 5 of 10 |
 | 023 | mix 1 | Two events: both repeated; the cut drops one in 4 of 10 |
+| 024, 027, 030 | town 1 | With facts: every reading differs |
+| 025, 028, 031 | town 1 | No facts: readings cluster |
+| 026, 029, 032 | town 1 | Chain: settles early |
+| 033 | town 1 | Qwen3.5, no facts: bolder motives |
+| 034 | town 1 | Qwen3.5 chain, stopped at 21 readings |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
@@ -94,10 +99,12 @@ In order. Each is its own PR, so its effect can be seen separately.
 The probe for this (`mix`, runs 022 and 023) found no muddling: the model
 repeats both events, so mixing has to be done by code.
 
-**Next:** `town` (owner's idea): each person reads a rumor against their own few
-facts, and the reading joins their memory. Waiting on runs that compare it with
-no background, passed down a chain, and on Qwen3.5 4B. Swapping parts between
-memories in code is set aside for now.
+`town` (owner's idea, runs 024-034): people read a rumor against their own few
+facts. On Qwen3 4B the same news gets 20 different readings; a single chain
+still settles early.
+
+**Next:** finish the Qwen3.5 runs where everyone hears the original. Then try
+passing news through a chain whose order changes per seed, or to several people.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
