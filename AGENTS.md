@@ -73,6 +73,9 @@ did not change copying (runs 019-021).
 | 026, 029, 032 | town 1 | Chain: settles early |
 | 033 | town 1 | Qwen3.5, no facts: bolder motives |
 | 034 | town 1 | Qwen3.5 chain, stopped at 21 readings |
+| 035, 037, 039 | town 1 | Qwen3.5 with facts: motives and culprits |
+| 036 | town 1 | Qwen3.5 chain: keeps changing, ends muddled |
+| 038 | town 1 | Qwen3.5, no facts, stopped at 38 readings |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
@@ -99,12 +102,12 @@ In order. Each is its own PR, so its effect can be seen separately.
 The probe for this (`mix`, runs 022 and 023) found no muddling: the model
 repeats both events, so mixing has to be done by code.
 
-`town` (owner's idea, runs 024-034): people read a rumor against their own few
-facts. On Qwen3 4B the same news gets 20 different readings; a single chain
-still settles early.
+`town` (owner's idea, runs 024-039): people read a rumor against their own few
+facts, and the same news gets 20 different readings. Qwen3.5 4B reinterprets
+more than Qwen3 4B and its chain does not settle, but it garbles more.
 
-**Next:** finish the Qwen3.5 runs where everyone hears the original. Then try
-passing news through a chain whose order changes per seed, or to several people.
+**Next:** pass each reading to two or three people, so that different versions
+travel side by side and meet. Consider making Qwen3.5 4B the default first.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
