@@ -106,8 +106,9 @@ repeats both events, so mixing has to be done by code.
 facts, and the same news gets 20 different readings. Qwen3.5 4B reinterprets
 more than Qwen3 4B and its chain does not settle, but it garbles more.
 
-**Next:** pass each reading to two or three people, so that different versions
-travel side by side and meet. Consider making Qwen3.5 4B the default first.
+**Next:** `town --tell 2` passes each reading to the next two people, so that
+versions travel side by side and meet. It has not been run with a model yet.
+Run it, record the result, then consider `--tell 3`.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
@@ -161,7 +162,7 @@ docker compose run --rm cli                     # run the default experiment
 docker compose run --rm cli run --length 5 -v   # short chain, show dialogue
 docker compose run --rm cli show                # replay latest run
 docker compose run --rm cli mix                 # probe: 10 listeners hear two events
-docker compose run --rm cli town [--chain]      # news read against what people know
+docker compose run --rm cli town [--tell N]     # news read against what people know
 docker compose down                             # stop the model server
 pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 ```

@@ -61,6 +61,8 @@ class Reading(BaseModel):
     rumor: int
     """Which rumor, counting from 1."""
     holder: str
+    source: str | None = None
+    """Who told them; None if they heard the original rumor."""
     heard: str
     memory: list[str]
     """What the person knew when they heard it."""

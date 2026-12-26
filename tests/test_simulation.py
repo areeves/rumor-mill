@@ -136,9 +136,31 @@ def test_town_readings_join_memory_and_can_be_passed_on():
     assert later.holder == first.name
     assert later.memory == [*first.knows, readings[0].text]
 
-    chained = list(spread(town, FakeLLM(), chain=True, background=False))
+    chained = list(spread(town, FakeLLM(), tell=1, background=False))
     assert chained[0].heard == town.rumors[0]
     assert chained[1].holder == second.name
     assert chained[1].heard == chained[0].text
     assert chained[1].memory == []
     assert chained[len(town.people)].heard == town.rumors[1]
+
+
+def test_telling_two_people_lets_versions_meet():
+    town = load_town_scenario(SCENARIO.parent / "town.yaml")
+    town.rumors = town.rumors[:1]
+    names = [p.name for p in town.people]
+    readings = list(spread(town, FakeLLM(), tell=2, background=False))
+
+    assert [(r.holder, r.source) for r in readings[:5]] == [
+        (names[0], None),
+        (names[1], names[0]),
+        (names[2], names[0]),
+        (names[2], names[1]),
+        (names[3], names[1]),
+    ]
+    assert len(readings) == 2 * len(names) - 2
+    # The third person reads the second telling against the first.
+    assert readings[3].heard == readings[1].text
+    assert readings[3].memory == [readings[2].text]
+    # They pass on their last reading.
+    later = [r for r in readings if r.source == names[2]]
+    assert [r.heard for r in later] == [readings[3].text] * 2
