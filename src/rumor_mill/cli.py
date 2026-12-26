@@ -4,11 +4,13 @@ from pathlib import Path
 import typer
 from openai import OpenAIError
 from rich.console import Console
+from rich.markup import escape
 
 from . import prompts, report
 from .config import Settings
 from .llm import OpenAICompatibleLLM
-from .scenario import load_scenario
+from .mix import mix as mix_stories
+from .scenario import load_mix_scenario, load_scenario
 from .simulation import simulate
 from .store import RunLog
 from .topology import chain
@@ -75,6 +77,47 @@ def run(
     console.print()
     report.show_summary(console, versions)
     console.print(f"[dim]{llm.calls} model calls. Saved in {log.path}[/]")
+
+
+@app.command()
+def mix(
+    scenario: Path = typer.Option(Path("scenarios/two_events.yaml"), help="Scenario file."),
+    samples: int = typer.Option(10, min=1, help="Number of listeners."),
+    temperature: float = typer.Option(0.7, min=0, help="Temperature for remembering."),
+    seed: int = typer.Option(None, help="Random if omitted."),
+    runs: Path = typer.Option(Path("runs/mix"), help="Where run logs are kept."),
+) -> None:
+    """Show listeners two events and see whether their memories muddle them."""
+    stories = load_mix_scenario(scenario)
+    seed = random.randrange(2**31) if seed is None else seed
+    settings = Settings()
+    llm = OpenAICompatibleLLM(settings, seed=seed)
+    log = RunLog.create(
+        runs,
+        {
+            "scenario": stories.model_dump(),
+            "model": settings.llm_model,
+            "seed": seed,
+            "mix_version": prompts.MIX_VERSION,
+            "temperature": temperature,
+            "memory_words": prompts.MEMORY_WORDS,
+        },
+    )
+    console.print(f"[dim]{stories.title} | {settings.llm_model} | seed {seed}[/]")
+    try:
+        for sample in mix_stories(stories, llm, samples=samples, temperature=temperature):
+            with (log.path / "samples.jsonl").open("a", encoding="utf-8") as f:
+                f.write(sample.model_dump_json() + "\n")
+            console.print(
+                f"\n[bold]{sample.id}.[/] [dim]words kept from each event: "
+                f"{sample.kept[0]} and {sample.kept[1]}[/]"
+            )
+            console.print(escape(sample.text))
+    except (OpenAIError, RuntimeError) as error:
+        console.print(f"[red]Model call failed:[/] {error}")
+        console.print(f"Partial run saved in {log.path}")
+        raise typer.Exit(1)
+    console.print(f"\n[dim]{llm.calls} model calls. Saved in {log.path}[/]")
 
 
 @app.command()

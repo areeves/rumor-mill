@@ -24,7 +24,7 @@ distorts. Success means amusing, traceable drift, not accuracy.
 
 ## Current state
 
-*Last updated 2026-12-24.*
+*Last updated 2026-12-25.*
 
 Iteration 1 works: a single chain of 20 characters, two model calls per hop
 (tell, recall). Prompts are at version 4. A leading "Name," is now removed from
@@ -66,6 +66,8 @@ did not change copying (runs 019-021).
 | 019 | 4 | Not adopted: florist's affair, hoofprints, a ghost dog |
 | 020 | 4 | Not adopted: the mayor's goat tackles the mayor |
 | 021 | 4 | Not adopted: a cherry window, an affair and Mrs. Hale |
+| 022 | mix 1 | Two events: both repeated; the cut drops one in 5 of 10 |
+| 023 | mix 1 | Two events: both repeated; the cut drops one in 4 of 10 |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
@@ -89,9 +91,12 @@ In order. Each is its own PR, so its effect can be seen separately.
    ([PR #14](https://github.com/areeves/rumor-mill/pull/14), runs 019-021). Some
    biases rarely showed, and some trait wording leaked into the story.
 
-**Next:** find out whether the model muddles two stories by itself when a
-listener hears both. Forced mutation may be pushing single-chain drift further
-than real gossip goes; crossed stories are a more natural source of it.
+The probe for this (`mix`, runs 022 and 023) found no muddling: the model
+repeats both events, so mixing has to be done by code.
+
+**Next:** have code swap a name, object or place between two memories before the
+model sees them. Writing the events as separate parts (who, did what, where)
+avoids having to split sentences.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
@@ -120,6 +125,7 @@ mystery generator, translation refinement by pairwise voting.
 - Character traits show up best as new actors or motives (a romance, goats, a
   suspicious mayor's wife).
 - A story with nobody doing anything does not recover.
+- Given two stories at once, it repeats both and does not confuse them.
 - Wording in a trait can be repeated as part of the news ("townsperson", "new
   suspect").
 
@@ -143,6 +149,7 @@ mystery generator, translation refinement by pairwise voting.
 docker compose run --rm cli                     # run the default experiment
 docker compose run --rm cli run --length 5 -v   # short chain, show dialogue
 docker compose run --rm cli show                # replay latest run
+docker compose run --rm cli mix                 # probe: 10 listeners hear two events
 docker compose down                             # stop the model server
 pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 ```
@@ -154,13 +161,14 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 
 | File in `src/rumor_mill/` | Role |
 | --- | --- |
-| `cli.py` | Typer commands `run` and `show` |
+| `cli.py` | Typer commands `run`, `show` and `mix` |
 | `config.py` | `RUMOR_*` environment settings |
 | `scenario.py` | Load a scenario file |
-| `models.py` | `Scenario`, `Character`, `Version` |
-| `prompts.py` | `tell` and `recall` prompts |
+| `models.py` | `Scenario`, `Character`, `Version`, and the `mix` probe's models |
+| `prompts.py` | `tell`, `recall` and `mix` prompts |
 | `simulation.py` | Hop loop; a listener's newest memory replaces the old |
 | `topology.py` | Speaker/listener pairs (only `chain` so far) |
+| `mix.py` | Probe: does one listener muddle two events? Saves to `runs/mix/` |
 | `noise.py` | Word-dropping mishearing, Jaccard overlap metric |
 | `llm.py` | API client, output cleanup, retry on empty |
 | `store.py` | `runs/<timestamp>/meta.json` and `versions.jsonl` |

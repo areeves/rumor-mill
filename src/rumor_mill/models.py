@@ -20,6 +20,26 @@ class Scenario(BaseModel):
         return self
 
 
+class MixScenario(BaseModel):
+    """Two unrelated events that listeners hear about together."""
+
+    title: str
+    events: list[str] = Field(min_length=2, max_length=2)
+
+
+class MixSample(BaseModel):
+    """What one listener remembers after hearing both events."""
+
+    id: int
+    heard: list[str]
+    """The two events, in the order given."""
+    recalled: str
+    text: str
+    """`recalled` cut to the word limit."""
+    kept: list[int]
+    """For each event, how many words found only in it are still in `text`."""
+
+
 class Version(BaseModel):
     """One character's memory of the rumor. `parent_id` forms the family tree."""
 
