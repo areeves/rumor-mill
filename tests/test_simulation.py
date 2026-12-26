@@ -5,9 +5,10 @@ from rumor_mill import prompts
 from rumor_mill.llm import clean
 from rumor_mill.mix import mix
 from rumor_mill.noise import mishear, similarity
-from rumor_mill.scenario import load_mix_scenario, load_scenario
+from rumor_mill.scenario import load_mix_scenario, load_scenario, load_town_scenario
 from rumor_mill.simulation import compress, simulate, strip_address
 from rumor_mill.topology import chain
+from rumor_mill.town import spread
 
 SCENARIO = Path(__file__).parent.parent / "scenarios" / "missing_pie.yaml"
 
@@ -121,3 +122,23 @@ def test_mix_gives_each_listener_both_events_in_turn():
     assert samples[1].heard == stories.events[::-1]
     # "Marta" and "found" come from the first event, "mayor" and "basket" from the second.
     assert samples[0].kept == [2, 2]
+
+
+def test_town_readings_join_memory_and_can_be_passed_on():
+    town = load_town_scenario(SCENARIO.parent / "town.yaml")
+    first, second = town.people[:2]
+
+    llm = FakeLLM()
+    readings = list(spread(town, llm))
+    assert len(readings) == len(town.rumors) * len(town.people)
+    assert all(r.heard == town.rumors[r.rumor - 1] for r in readings)
+    later = readings[len(town.people)]
+    assert later.holder == first.name
+    assert later.memory == [*first.knows, readings[0].text]
+
+    chained = list(spread(town, FakeLLM(), chain=True, background=False))
+    assert chained[0].heard == town.rumors[0]
+    assert chained[1].holder == second.name
+    assert chained[1].heard == chained[0].text
+    assert chained[1].memory == []
+    assert chained[len(town.people)].heard == town.rumors[1]

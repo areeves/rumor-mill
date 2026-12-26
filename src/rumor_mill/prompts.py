@@ -69,3 +69,22 @@ def mix(first: str, second: str, max_words: int = MEMORY_WORDS) -> tuple[str, st
     )
     user = f'First: "{first}"\nSecond: "{second}"'
     return system, user
+
+
+# Bump when the wording of `interpret` changes.
+TOWN_VERSION = 1
+
+
+def interpret(
+    name: str, memory: list[str], news: str, max_words: int = MEMORY_WORDS
+) -> tuple[str, str]:
+    system = f"You are {name}, who lives in a small town."
+    if memory:
+        system += " This is what you know:\n" + "\n".join(f"- {item}" for item in memory)
+    user = (
+        f'You just heard this: "{news}"\n'
+        "What do you take it to mean? Reply with the news as you now understand it, "
+        f"using what you know, in one or two plain sentences of no more than {max_words} "
+        "words. State it as fact. Do not mention yourself or that you heard it."
+    )
+    return system, user

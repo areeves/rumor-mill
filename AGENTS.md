@@ -94,9 +94,10 @@ In order. Each is its own PR, so its effect can be seen separately.
 The probe for this (`mix`, runs 022 and 023) found no muddling: the model
 repeats both events, so mixing has to be done by code.
 
-**Next:** have code swap a name, object or place between two memories before the
-model sees them. Writing the events as separate parts (who, did what, where)
-avoids having to split sentences.
+**Next:** `town` (owner's idea): each person reads a rumor against their own few
+facts, and the reading joins their memory. Waiting on runs that compare it with
+no background, passed down a chain, and on Qwen3.5 4B. Swapping parts between
+memories in code is set aside for now.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
@@ -150,6 +151,7 @@ docker compose run --rm cli                     # run the default experiment
 docker compose run --rm cli run --length 5 -v   # short chain, show dialogue
 docker compose run --rm cli show                # replay latest run
 docker compose run --rm cli mix                 # probe: 10 listeners hear two events
+docker compose run --rm cli town [--chain]      # news read against what people know
 docker compose down                             # stop the model server
 pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 ```
@@ -161,7 +163,7 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 
 | File in `src/rumor_mill/` | Role |
 | --- | --- |
-| `cli.py` | Typer commands `run`, `show` and `mix` |
+| `cli.py` | Typer commands `run`, `show`, `mix` and `town` |
 | `config.py` | `RUMOR_*` environment settings |
 | `scenario.py` | Load a scenario file |
 | `models.py` | `Scenario`, `Character`, `Version`, and the `mix` probe's models |
@@ -169,6 +171,7 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 | `simulation.py` | Hop loop; a listener's newest memory replaces the old |
 | `topology.py` | Speaker/listener pairs (only `chain` so far) |
 | `mix.py` | Probe: does one listener muddle two events? Saves to `runs/mix/` |
+| `town.py` | News read against each person's memory. Saves to `runs/town/` |
 | `noise.py` | Word-dropping mishearing, Jaccard overlap metric |
 | `llm.py` | API client, output cleanup, retry on empty |
 | `store.py` | `runs/<timestamp>/meta.json` and `versions.jsonl` |
