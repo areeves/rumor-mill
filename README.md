@@ -41,6 +41,8 @@ docker compose run --rm cli mix                   # do two stories muddle togeth
 docker compose run --rm cli town                  # same news, different knowledge
 docker compose run --rm cli town --tell 2         # each reading goes to two more
 docker compose run --rm cli town --tell 2 --firsthand 4  # four hear later rumors directly
+docker compose run --rm cli town --interest              # interest decides how many are told
+docker compose run --rm --no-deps cli stakes             # who cares about each rumor (no LLM)
 docker compose run --rm cli --help
 ```
 

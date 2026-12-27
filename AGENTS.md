@@ -186,7 +186,7 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 
 | File in `src/rumor_mill/` | Role |
 | --- | --- |
-| `cli.py` | Typer commands `run`, `show`, `mix` and `town` |
+| `cli.py` | Typer commands `run`, `show`, `mix`, `town` and `stakes` |
 | `config.py` | `RUMOR_*` environment settings |
 | `scenario.py` | Load a scenario file |
 | `models.py` | `Scenario`, `Character`, `Version`, and the `mix` probe's models |
@@ -195,6 +195,7 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 | `topology.py` | Speaker/listener pairs (only `chain` so far) |
 | `mix.py` | Probe: does one listener muddle two events? Saves to `runs/mix/` |
 | `town.py` | News read against each person's memory. Saves to `runs/town/` |
+| `interest.py` | `town --interest`: stake (embeddings) times ambiguity (model) sets reach |
 | `noise.py` | Word-dropping mishearing, Jaccard overlap metric |
 | `llm.py` | API client, output cleanup, retry on empty |
 | `store.py` | `runs/<timestamp>/meta.json` and `versions.jsonl` |
