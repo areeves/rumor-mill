@@ -114,9 +114,10 @@ more than Qwen3 4B and its chain does not settle, but it garbles more.
 travel side by side and meet (runs 040-042). Over two seeds it did not drift
 consistently more or less than a chain, so `--tell 3` is not planned.
 
-**Next (suggested):** keep the second rumor alive. In chains and with tell 2 the
-first story takes over. One thing to try is letting a few people spread along the
-list hear the original second rumor.
+**Next:** keep the second rumor alive, since the first story takes over in
+chains and with tell 2. `--firsthand 4` lets four people spread along the list
+hear the original second rumor. Not yet run with a model: compare with runs 040
+and 041.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
@@ -170,7 +171,7 @@ docker compose run --rm cli                     # run the default experiment
 docker compose run --rm cli run --length 5 -v   # short chain, show dialogue
 docker compose run --rm cli show                # replay latest run
 docker compose run --rm cli mix                 # probe: 10 listeners hear two events
-docker compose run --rm cli town [--tell N]     # news read against what people know
+docker compose run --rm cli town [--tell N] [--firsthand N]  # news against what people know
 docker compose down                             # stop the model server
 pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 ```
