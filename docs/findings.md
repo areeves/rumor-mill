@@ -496,7 +496,24 @@ identical in the two runs, so the difference in the second comes from the option
 - **One trace does travel:** Felix reads it as Marta lacking money for
   ingredients (47), and Greta passes on that she cannot buy supplies (49).
 
-**Verdict:** on one seed, not enough to keep the second rumor alive. A second
-seed is still to be run (it stopped after 11 readings).
+On this seed alone, that was not enough to keep the second rumor alive.
 
 Run: [043](runs/043-town-firsthand/).
+
+### Second seed
+
+Seed 664063523 (run 044), compared with run 041. The first rumor's readings are
+again identical.
+
+- **The rumor lasts to the end:** in run 041 the shop is last mentioned in
+  reading 54. Here it is still there in reading 73. The count is 14 of 35
+  readings, against 14 of 38.
+- **A late witness does it.** Percy hears the news (65), and it travels on
+  through Quinn, Rosa, Silas and Tilda.
+- **It joins the first story** rather than standing on its own: the closed shop
+  becomes proof of the mayor's flu murders, and by reading 72 the shop is his.
+
+**Verdict:** `--firsthand 4` can carry the second rumor to the end, but did so
+on one seed of two. Either way the first story absorbs it.
+
+Run: [044](runs/044-town-firsthand-seed-2/).
