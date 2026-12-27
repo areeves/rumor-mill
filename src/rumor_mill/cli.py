@@ -127,12 +127,18 @@ def town(
     pass_on: bool = typer.Option(
         False, "--chain", help="Pass each reading on, not the original rumor."
     ),
+    tell: int = typer.Option(
+        0, min=0, help="Pass each reading to the next N people. 1 is the same as --chain."
+    ),
     background: bool = typer.Option(True, help="Give people their own facts."),
     temperature: float = typer.Option(0.7, min=0, help="Temperature for readings."),
     seed: int = typer.Option(None, help="Random if omitted."),
     runs: Path = typer.Option(Path("runs/town"), help="Where run logs are kept."),
 ) -> None:
     """See what the same news means to people who know different things."""
+    if pass_on and tell > 1:
+        raise typer.BadParameter("use either --chain or --tell, not both")
+    tell = tell or int(pass_on)
     people = load_town_scenario(scenario)
     seed = random.randrange(2**31) if seed is None else seed
     settings = Settings()
@@ -145,7 +151,7 @@ def town(
             "seed": seed,
             "town_version": prompts.TOWN_VERSION,
             "temperature": temperature,
-            "chain": pass_on,
+            "tell": tell,
             "background": background,
             "memory_words": prompts.MEMORY_WORDS,
             "cut_words": CUT_WORDS,
@@ -155,14 +161,15 @@ def town(
     rumor = 0
     try:
         for reading in spread(
-            people, llm, chain=pass_on, background=background, temperature=temperature
+            people, llm, tell=tell, background=background, temperature=temperature
         ):
             with (log.path / "readings.jsonl").open("a", encoding="utf-8") as f:
                 f.write(reading.model_dump_json() + "\n")
             if reading.rumor != rumor:
                 rumor = reading.rumor
                 console.print(f"\n[bold]Rumor {rumor}:[/] {escape(people.rumors[rumor - 1])}")
-            console.print(f"[bold]{escape(reading.holder)}:[/] {escape(reading.text)}")
+            source = f" [dim](from {escape(reading.source)})[/]" if reading.source else ""
+            console.print(f"[bold]{escape(reading.holder)}[/]{source}: {escape(reading.text)}")
     except (OpenAIError, RuntimeError) as error:
         console.print(f"[red]Model call failed:[/] {error}")
         console.print(f"Partial run saved in {log.path}")

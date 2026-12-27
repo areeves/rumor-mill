@@ -2,8 +2,8 @@
 
 Everyone starts with their own few facts. Hearing something, they say what they
 take it to mean, and that reading joins their memory, so it can colour the next
-thing they hear. Either everyone hears the original rumor, or it is passed down
-a chain in the order the people are listed.
+thing they hear. Either everyone hears the original rumor, or it is passed on in
+the order the people are listed, each person telling the next one or few.
 """
 
 from collections.abc import Iterator
@@ -22,31 +22,38 @@ def spread(
     scenario: TownScenario,
     llm: LLM,
     *,
-    chain: bool = False,
+    tell: int = 0,
     background: bool = True,
     temperature: float = 0.7,
 ) -> Iterator[Reading]:
-    """Yield each reading as it is made, one rumor at a time."""
+    """Yield each reading as it is made, one rumor at a time.
+
+    With `tell` 0 everyone hears the original rumor. Otherwise each person tells
+    the next `tell` people, so 1 is a chain. The first person hears the rumor;
+    the others hear their tellers one at a time, and pass on their last reading.
+    """
     memories = {p.name: list(p.knows) if background else [] for p in scenario.people}
     number = 0
     for rumor_number, rumor in enumerate(scenario.rumors, start=1):
-        heard = rumor
+        passed_on: list[tuple[str, str]] = []  # (name, last reading), in order
         for person in scenario.people:
-            memory = list(memories[person.name])
-            recalled = llm.complete(
-                *prompts.interpret(person.name, memory, heard), temperature=temperature
-            )
-            text = compress(strip_address(recalled, person.name), CUT_WORDS)
-            memories[person.name].append(text)
-            number += 1
-            yield Reading(
-                id=number,
-                rumor=rumor_number,
-                holder=person.name,
-                heard=heard,
-                memory=memory,
-                recalled=recalled,
-                text=text,
-            )
-            if chain:
-                heard = text
+            tellers = passed_on[-tell:] if tell else []
+            for source, heard in tellers or [(None, rumor)]:
+                memory = list(memories[person.name])
+                recalled = llm.complete(
+                    *prompts.interpret(person.name, memory, heard), temperature=temperature
+                )
+                text = compress(strip_address(recalled, person.name), CUT_WORDS)
+                memories[person.name].append(text)
+                number += 1
+                yield Reading(
+                    id=number,
+                    rumor=rumor_number,
+                    holder=person.name,
+                    source=source,
+                    heard=heard,
+                    memory=memory,
+                    recalled=recalled,
+                    text=text,
+                )
+            passed_on.append((person.name, text))

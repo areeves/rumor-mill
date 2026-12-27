@@ -76,11 +76,15 @@ did not change copying (runs 019-021).
 | 035, 037, 039 | town 1 | Qwen3.5 with facts: motives and culprits |
 | 036 | town 1 | Qwen3.5 chain: keeps changing, ends muddled |
 | 038 | town 1 | Qwen3.5, no facts, stopped at 38 readings |
+| 040 | town 1 | Qwen3.5, tell 2: "Mayor Marta", less drift than 036 |
+| 041 | town 1 | Qwen3.5, tell 2: the mayor ends up killing people with flu |
+| 042 | town 1 | Qwen3.5 chain: ends with flu and a rum ban |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
 003 used 1460633820 and 009 used 66406352. Runs 014 and 019 use 1588420454;
-015, 017 and 020 use 664063523; 016, 018 and 021 use 1460633820.
+015, 017 and 020 use 664063523; 016, 018 and 021 use 1460633820. Runs 036 and 040
+use 1588420454; 041 and 042 use 664063523.
 
 ## Recommendations
 
@@ -106,8 +110,13 @@ repeats both events, so mixing has to be done by code.
 facts, and the same news gets 20 different readings. Qwen3.5 4B reinterprets
 more than Qwen3 4B and its chain does not settle, but it garbles more.
 
-**Next:** pass each reading to two or three people, so that different versions
-travel side by side and meet. Consider making Qwen3.5 4B the default first.
+`town --tell 2` passes each reading to the next two people, so that versions
+travel side by side and meet (runs 040-042). Over two seeds it did not drift
+consistently more or less than a chain, so `--tell 3` is not planned.
+
+**Next (suggested):** keep the second rumor alive. In chains and with tell 2 the
+first story takes over. One thing to try is letting a few people spread along the
+list hear the original second rumor.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
@@ -161,7 +170,7 @@ docker compose run --rm cli                     # run the default experiment
 docker compose run --rm cli run --length 5 -v   # short chain, show dialogue
 docker compose run --rm cli show                # replay latest run
 docker compose run --rm cli mix                 # probe: 10 listeners hear two events
-docker compose run --rm cli town [--chain]      # news read against what people know
+docker compose run --rm cli town [--tell N]     # news read against what people know
 docker compose down                             # stop the model server
 pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 ```

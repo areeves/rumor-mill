@@ -39,6 +39,7 @@ docker compose run --rm cli run --seed 42         # reuse a seed
 docker compose run --rm cli show                  # replay the latest run
 docker compose run --rm cli mix                   # do two stories muddle together?
 docker compose run --rm cli town                  # same news, different knowledge
+docker compose run --rm cli town --tell 2         # each reading goes to two more
 docker compose run --rm cli --help
 ```
 

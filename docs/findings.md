@@ -416,3 +416,65 @@ are not kept.
 
 Runs: `docs/runs/024-town/` to `docs/runs/039-town/`.
 
+## Telling two people
+
+`rumor-mill town --tell 2`: each person passes their last reading to the next
+two, so most people hear two versions, one at a time. Town prompt version 1,
+Qwen3.5 4B, temperature 0.7, seed 1588420454, on the owner's machine. Compared
+with the chain in run 036, which has the same model and seed. One run each.
+
+Readings mentioning a detail:
+
+| Detail | Chain (036), of 20 per rumor | Tell 2 (040), of 38 per rumor |
+| --- | --- | --- |
+| Milk, rumor 1 / 2 | 13 / 9 | 33 / 34 |
+| Lard, rumor 1 / 2 | 11 / 11 | 27 / 26 |
+| Diet, rumor 1 / 2 | 3 / 3 | 27 / 29 |
+
+- **Versions meet but rarely clash.** The two things a person hears are usually
+  much alike, and the second reading is a near copy of the first only once in
+  36 pairs. Open disagreement is mostly Rosa's (readings 33 and 34), whose facts
+  defend Marta.
+- **The story holds instead of moving on.** Milk, the diet and the lard debt
+  last through both rumors. The chain drops them for stolen money, smuggling
+  and a death from flu. A likely reason is that each detail now has two routes
+  forward, but one run cannot show that.
+- **Best mutations:** "the mayor, Marta's cousin" fuses into "Mayor Marta"
+  (reading 15) and stays, and by reading 35 Mayor Marta is Rosa.
+- **The second rumor is swamped:** Marta's closed shop is gone after reading 42,
+  its fourth, and the rest retell the first rumor.
+- **Still garbled:** some readings keep the first person ("my cafe", reading 31).
+
+On this seed alone, tell 2 drifted less than the chain. A second seed did not
+repeat that (below).
+
+Run: [040](runs/040-town-tell-2/).
+
+### Second seed
+
+Seed 664063523, `--tell 2` (run 041) against `--chain` (run 042), otherwise as
+above.
+
+To compare runs of different lengths without picking words, take each person's
+last reading and measure its word overlap (Jaccard, common words removed) with
+the reading of the person five places earlier. Lower means the story has moved
+further. Values are for rumor 1 / 2.
+
+| Seed | Chain | Tell 2 |
+| --- | --- | --- |
+| 1588420454 | 0.13 / 0.09 (run 036) | 0.28 / 0.23 (run 040) |
+| 664063523 | 0.08 / 0.10 (run 042) | 0.10 / 0.09 (run 041) |
+
+- **Less drift did not repeat.** On this seed the two move about equally fast.
+- **Run 041 has the best arc so far:** milk for kittens, an affair, a scandal of
+  stale bread and sausages, omens, and by the end the mayor is killing people
+  with the flu.
+- **Run 042 ends tamely:** Marta has the flu and must stop selling rum.
+- **The first story takes over in all four runs** (036, 040-042), chain or not:
+  by the end Marta's closed shop is gone.
+
+**Verdict:** tell 2 costs about twice the calls, and two seeds do not show that
+it drifts more or less than a chain. Keep it as an option; nothing yet argues
+for `--tell 3`.
+
+Runs: [041](runs/041-town-tell-2-seed-2/), [042](runs/042-town-chain-seed-2/).
