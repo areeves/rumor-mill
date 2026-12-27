@@ -416,3 +416,36 @@ are not kept.
 
 Runs: `docs/runs/024-town/` to `docs/runs/039-town/`.
 
+## Telling two people
+
+`rumor-mill town --tell 2`: each person passes their last reading to the next
+two, so most people hear two versions, one at a time. Town prompt version 1,
+Qwen3.5 4B, temperature 0.7, seed 1588420454, on the owner's machine. Compared
+with the chain in run 036, which has the same model and seed. One run each.
+
+Readings mentioning a detail:
+
+| Detail | Chain (036), of 20 per rumor | Tell 2 (040), of 38 per rumor |
+| --- | --- | --- |
+| Milk, rumor 1 / 2 | 13 / 9 | 33 / 34 |
+| Lard, rumor 1 / 2 | 11 / 11 | 27 / 26 |
+| Diet, rumor 1 / 2 | 3 / 3 | 27 / 29 |
+
+- **Versions meet but rarely clash.** The two things a person hears are usually
+  much alike, and the second reading is a near copy of the first only once in
+  36 pairs. Open disagreement is mostly Rosa's (readings 33 and 34), whose facts
+  defend Marta.
+- **The story holds instead of moving on.** Milk, the diet and the lard debt
+  last through both rumors. The chain drops them for stolen money, smuggling
+  and a death from flu. A likely reason is that each detail now has two routes
+  forward, but one run cannot show that.
+- **Best mutations:** "the mayor, Marta's cousin" fuses into "Mayor Marta"
+  (reading 15) and stays, and by reading 35 Mayor Marta is Rosa.
+- **The second rumor is swamped:** Marta's closed shop is gone after reading 42,
+  its fourth, and the rest retell the first rumor.
+- **Still garbled:** some readings keep the first person ("my cafe", reading 31).
+
+**Verdict:** new mutations, but less drift than the chain on this seed. Run
+another seed, with both `--tell 2` and `--chain`, before trying `--tell 3`.
+
+Run: [040](runs/040-town-tell-2/).
