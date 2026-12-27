@@ -445,7 +445,36 @@ Readings mentioning a detail:
   its fourth, and the rest retell the first rumor.
 - **Still garbled:** some readings keep the first person ("my cafe", reading 31).
 
-**Verdict:** new mutations, but less drift than the chain on this seed. Run
-another seed, with both `--tell 2` and `--chain`, before trying `--tell 3`.
+On this seed alone, tell 2 drifted less than the chain. A second seed did not
+repeat that (below).
 
 Run: [040](runs/040-town-tell-2/).
+
+### Second seed
+
+Seed 664063523, `--tell 2` (run 041) against `--chain` (run 042), otherwise as
+above.
+
+To compare runs of different lengths without picking words, take each person's
+last reading and measure its word overlap (Jaccard, common words removed) with
+the reading of the person five places earlier. Lower means the story has moved
+further. Values are for rumor 1 / 2.
+
+| Seed | Chain | Tell 2 |
+| --- | --- | --- |
+| 1588420454 | 0.13 / 0.09 (run 036) | 0.28 / 0.23 (run 040) |
+| 664063523 | 0.08 / 0.10 (run 042) | 0.10 / 0.09 (run 041) |
+
+- **Less drift did not repeat.** On this seed the two move about equally fast.
+- **Run 041 has the best arc so far:** milk for kittens, an affair, a scandal of
+  stale bread and sausages, omens, and by the end the mayor is killing people
+  with the flu.
+- **Run 042 ends tamely:** Marta has the flu and must stop selling rum.
+- **The first story takes over in all four runs** (036, 040-042), chain or not:
+  by the end Marta's closed shop is gone.
+
+**Verdict:** tell 2 costs about twice the calls, and two seeds do not show that
+it drifts more or less than a chain. Keep it as an option; nothing yet argues
+for `--tell 3`.
+
+Runs: [041](runs/041-town-tell-2-seed-2/), [042](runs/042-town-chain-seed-2/).
