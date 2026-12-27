@@ -79,12 +79,13 @@ did not change copying (runs 019-021).
 | 040 | town 1 | Qwen3.5, tell 2: "Mayor Marta", less drift than 036 |
 | 041 | town 1 | Qwen3.5, tell 2: the mayor ends up killing people with flu |
 | 042 | town 1 | Qwen3.5 chain: ends with flu and a rum ban |
+| 043 | town 1 | Qwen3.5, tell 2, firsthand 4: the shop mostly stays with witnesses |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
 003 used 1460633820 and 009 used 66406352. Runs 014 and 019 use 1588420454;
-015, 017 and 020 use 664063523; 016, 018 and 021 use 1460633820. Runs 036 and 040
-use 1588420454; 041 and 042 use 664063523.
+015, 017 and 020 use 664063523; 016, 018 and 021 use 1460633820. Runs 036, 040
+and 043 use 1588420454; 041 and 042 use 664063523.
 
 ## Recommendations
 
@@ -116,8 +117,8 @@ consistently more or less than a chain, so `--tell 3` is not planned.
 
 **Next:** keep the second rumor alive, since the first story takes over in
 chains and with tell 2. `--firsthand 4` lets four people spread along the list
-hear the original second rumor. Not yet run with a model: compare with runs 040
-and 041.
+hear the original second rumor. On seed 1588420454 (run 043) it helped only a
+little. Seed 664063523 is still to be run: compare with run 041.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 

@@ -478,3 +478,25 @@ it drifts more or less than a chain. Keep it as an option; nothing yet argues
 for `--tell 3`.
 
 Runs: [041](runs/041-town-tell-2-seed-2/), [042](runs/042-town-chain-seed-2/).
+
+## Hearing the second rumor firsthand
+
+`town --tell 2 --firsthand 4`: Agnes, Felix, Kitty and Percy hear the second
+rumor as it really is. Seed 1588420454, Qwen3.5 4B, on the owner's machine
+(run 043), compared with run 040. All 38 readings of the first rumor are
+identical in the two runs, so the difference in the second comes from the option.
+
+- **A small gain:** 7 of 35 readings of the second rumor mention the shop or its
+  opening or closing, against 4 of 38 in run 040.
+- **It mostly stays with the witness.** Those added are Kitty's and Percy's own
+  readings (56, 65) and Rosa's denial (68). The people Kitty and Percy tell do
+  not repeat that the shop closed or opened.
+- **Witnesses bend it to what they know:** Kitty has Marta close early, and
+  Percy has her *open* early.
+- **One trace does travel:** Felix reads it as Marta lacking money for
+  ingredients (47), and Greta passes on that she cannot buy supplies (49).
+
+**Verdict:** on one seed, not enough to keep the second rumor alive. A second
+seed is still to be run (it stopped after 11 readings).
+
+Run: [043](runs/043-town-firsthand/).
