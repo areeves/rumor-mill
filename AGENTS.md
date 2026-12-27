@@ -4,6 +4,8 @@ Context for anyone (human or agent) picking this project up. Read this first,
 then `docs/findings.md` for the evidence behind it. Keep both current: a new
 session should be able to resume from the repo alone.
 
+Proposals not yet built are in `docs/proposals/`.
+
 ## Goal
 
 A thought experiment: what mildly interesting results can a small (about 4B)
