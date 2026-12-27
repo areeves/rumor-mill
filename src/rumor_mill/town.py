@@ -23,6 +23,7 @@ def spread(
     llm: LLM,
     *,
     tell: int = 0,
+    firsthand: int = 1,
     background: bool = True,
     temperature: float = 0.7,
 ) -> Iterator[Reading]:
@@ -31,13 +32,19 @@ def spread(
     With `tell` 0 everyone hears the original rumor. Otherwise each person tells
     the next `tell` people, so 1 is a chain. The first person hears the rumor;
     the others hear their tellers one at a time, and pass on their last reading.
+
+    `firsthand` is how many people, spread evenly down the list, hear each rumor
+    after the first as it really is, in place of what their tellers say. The
+    first rumor is left alone, so it can be compared with earlier runs.
     """
     memories = {p.name: list(p.knows) if background else [] for p in scenario.people}
     number = 0
     for rumor_number, rumor in enumerate(scenario.rumors, start=1):
         passed_on: list[tuple[str, str]] = []  # (name, last reading), in order
-        for person in scenario.people:
-            tellers = passed_on[-tell:] if tell else []
+        count = firsthand if rumor_number > 1 else 1
+        witnesses = {i * len(scenario.people) // count for i in range(count)}
+        for position, person in enumerate(scenario.people):
+            tellers = passed_on[-tell:] if tell and position not in witnesses else []
             for source, heard in tellers or [(None, rumor)]:
                 memory = list(memories[person.name])
                 recalled = llm.complete(

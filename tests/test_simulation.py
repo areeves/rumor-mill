@@ -164,3 +164,18 @@ def test_telling_two_people_lets_versions_meet():
     # They pass on their last reading.
     later = [r for r in readings if r.source == names[2]]
     assert [r.heard for r in later] == [readings[3].text] * 2
+
+
+def test_firsthand_people_hear_later_rumors_as_they_are():
+    town = load_town_scenario(SCENARIO.parent / "town.yaml")
+    names = [p.name for p in town.people]
+    readings = list(spread(town, FakeLLM(), tell=2, firsthand=4, background=False))
+
+    def direct(number):
+        return [(r.holder, r.heard) for r in readings if r.rumor == number and not r.source]
+
+    assert direct(1) == [(names[0], town.rumors[0])]
+    assert direct(2) == [(names[i], town.rumors[1]) for i in (0, 5, 10, 15)]
+    # They hear only the rumor itself, not their tellers as well.
+    for i in (5, 10, 15):
+        assert sum(r.rumor == 2 and r.holder == names[i] for r in readings) == 1
