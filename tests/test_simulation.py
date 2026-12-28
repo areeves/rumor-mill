@@ -11,7 +11,7 @@ from rumor_mill.noise import mishear, similarity
 from rumor_mill.scenario import load_mix_scenario, load_scenario, load_town_scenario
 from rumor_mill.simulation import compress, simulate, strip_address
 from rumor_mill.topology import chain
-from rumor_mill.town import Interest, spread
+from rumor_mill.town import Interest, split_reading, spread
 
 SCENARIO = Path(__file__).parent.parent / "scenarios" / "missing_pie.yaml"
 
@@ -288,3 +288,25 @@ def test_fade_runs_each_chain_with_and_without_the_first_rumor():
     assert alone[1].heard == alone[0].text
     assert alone[0].memory == town.people[0].knows
     assert after[3].memory == [*town.people[0].knows, after[0].text]
+
+
+def test_split_reading_divides_news_from_reason():
+    assert split_reading("**NEWS:** The shop stayed shut. WHY: A cold.", "Agnes") == (
+        "The shop stayed shut.",
+        "A cold.",
+    )
+    assert split_reading("The shop stayed shut.", "Agnes") == ("The shop stayed shut.", "")
+
+
+def test_separate_parts_are_passed_on_and_only_the_news_is_matched():
+    town = load_town_scenario(SCENARIO.parent / "town.yaml")
+
+    class TwoParts:
+        def complete(self, system, user, *, temperature):
+            assert "WHY:" in user
+            return "NEWS: A basket was seen. WHY: The shop is closed."
+
+    readings = list(fade(town, TwoParts(), chains=1, length=2, separate=True))
+    passed = "What happened: A basket was seen. Possible reason: The shop is closed."
+    assert readings[1].heard == passed
+    assert not any(r.has_news for r in readings)

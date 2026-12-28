@@ -69,6 +69,9 @@ class Reading(BaseModel):
     recalled: str
     text: str
     """`recalled` cut to the word limit; added to their memory."""
+    claim: str | None = None
+    """With separate parts: the news itself, and in `why` the reason for it."""
+    why: str | None = None
     stake: float | None = None
     """With --interest: similarity of what they heard to their own facts."""
     stake_rank: float | None = None
@@ -107,8 +110,11 @@ class FadeReading(BaseModel):
     memory: list[str]
     recalled: str
     text: str
+    claim: str | None = None
+    why: str | None = None
     has_news: bool
-    """Word match on a reading of the second rumor; always False for the first."""
+    """Word match on a reading of the second rumor, on `claim` alone if there is
+    one; always False for the first."""
 
 
 class Version(BaseModel):

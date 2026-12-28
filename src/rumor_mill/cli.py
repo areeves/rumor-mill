@@ -316,6 +316,9 @@ def fade(
     chains: int = typer.Option(10, min=1, help="Chains per condition."),
     length: int = typer.Option(8, min=2, help="People in each chain."),
     news: str = typer.Option(FADE_NEWS, help="Pattern showing the second rumor survived."),
+    separate: bool = typer.Option(
+        False, "--separate", help="Keep the news apart from the reason given for it."
+    ),
     temperature: float = typer.Option(0.7, min=0, help="Temperature for readings."),
     seed: int = typer.Option(None, help="Random if omitted."),
     runs: Path = typer.Option(Path("runs/fade"), help="Where run logs are kept."),
@@ -342,9 +345,16 @@ def fade(
             "news": news,
             "memory_words": prompts.MEMORY_WORDS,
             "cut_words": CUT_WORDS,
+            "separate": separate,
+            **(
+                {"separate_version": prompts.SEPARATE_VERSION, "part_words": prompts.PART_WORDS}
+                if separate
+                else {}
+            ),
         },
     )
     console.print(f"[dim]{people.title} | {settings.llm_model} | seed {seed}[/]")
+    unsplit = 0
     # For each condition and position: readings of the second rumor, and matches.
     counts = {condition: [[0, 0] for _ in range(length)] for condition in (AFTER, ALONE)}
     failed = False
@@ -356,7 +366,9 @@ def fade(
             length=length,
             news=news,
             temperature=temperature,
+            separate=separate,
         ):
+            unsplit += separate and not reading.why
             with (log.path / "readings.jsonl").open("a", encoding="utf-8") as f:
                 f.write(reading.model_dump_json() + "\n")
             if reading.rumor == 2:
@@ -378,6 +390,8 @@ def fade(
             total, kept = found[position]
             line += f"  {condition} {kept:2} of {total:2}"
         console.print(line)
+    if separate:
+        console.print(f"Replies that did not split into two parts: {unsplit}")
     console.print(f"\n[dim]{llm.calls} model calls. Saved in {log.path}[/]")
     if failed:
         raise typer.Exit(1)

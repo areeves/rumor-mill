@@ -6,6 +6,7 @@ thing they hear. Either everyone hears the original rumor, or it is passed on in
 the order the people are listed, each person telling the next one or few.
 """
 
+import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
@@ -18,6 +19,21 @@ from .simulation import compress, strip_address
 # Readings are cut well above the limit asked for, so a reply that runs a word or
 # two over is not chopped (run 022).
 CUT_WORDS = 40
+
+WHY = re.compile(r"\bwhy\s*:", re.IGNORECASE)
+NEWS = re.compile(r"^\s*news\s*:", re.IGNORECASE)
+
+
+def split_reading(reply: str, name: str) -> tuple[str, str]:
+    """Divide a two-part reply into the news and the reason.
+
+    A reply without a "WHY:" is all news, with no reason.
+    """
+    parts = WHY.split(reply.replace("*", ""), maxsplit=1)
+    claim = NEWS.sub("", parts[0]).strip()
+    why = parts[1].strip() if len(parts) > 1 else ""
+    claim = compress(strip_address(claim, name), prompts.PART_WORDS)
+    return claim, compress(why, prompts.PART_WORDS)
 
 
 @dataclass
@@ -37,6 +53,7 @@ def spread(
     firsthand: int = 1,
     interest: Interest | None = None,
     background: bool = True,
+    separate: bool = False,
     temperature: float = 0.7,
 ) -> Iterator[Reading]:
     """Yield each reading as it is made, one rumor at a time.
@@ -52,6 +69,9 @@ def spread(
     With `interest`, `tell` is ignored and each person tells as many of the next
     people as their score allows (see interest.py). Someone nobody tells says
     nothing, so a rumor can die. Whoever hears it firsthand tells at least one.
+
+    With `separate`, each reading is made in two parts, the news and the reason
+    for it, and both are remembered and passed on under their own labels.
     """
     memories = {p.name: list(p.knows) if background else [] for p in scenario.people}
     stakes = scoring.Stakes(interest.embed) if interest else None
@@ -97,10 +117,14 @@ def spread(
 
             for source, heard in versions:
                 memory = list(memories[person.name])
-                recalled = llm.complete(
-                    *prompts.interpret(person.name, memory, heard), temperature=temperature
-                )
-                text = compress(strip_address(recalled, person.name), CUT_WORDS)
+                ask = prompts.interpret_separately if separate else prompts.interpret
+                recalled = llm.complete(*ask(person.name, memory, heard), temperature=temperature)
+                claim = why = None
+                if separate:
+                    claim, why = split_reading(recalled, person.name)
+                    text = f"What happened: {claim} Possible reason: {why}" if why else claim
+                else:
+                    text = compress(strip_address(recalled, person.name), CUT_WORDS)
                 memories[person.name].append(text)
                 number += 1
                 yield Reading(
@@ -112,6 +136,8 @@ def spread(
                     memory=memory,
                     recalled=recalled,
                     text=text,
+                    claim=claim,
+                    why=why,
                     **scores,
                 )
             passed_on.append((position, person.name, text, tells))

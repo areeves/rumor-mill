@@ -104,3 +104,27 @@ def judge(first: str, second: str) -> tuple[str, str]:
         "Reply SAME, ADDS or CONFLICTS."
     )
     return system, user
+
+
+# Bump when the wording of `interpret_separately` changes.
+SEPARATE_VERSION = 1
+
+# Longest each part may be. Two parts fill the same room as one plain reading.
+PART_WORDS = 20
+
+
+def interpret_separately(
+    name: str, memory: list[str], news: str, max_words: int = PART_WORDS
+) -> tuple[str, str]:
+    """As `interpret`, but the news and what is made of it are kept apart."""
+    system, _ = interpret(name, memory, news)
+    user = (
+        f'You just heard this: "{news}"\n'
+        "Reply in exactly two lines.\n"
+        "NEWS: what happened, going only by what you just heard. Add no cause and "
+        "nothing you already knew.\n"
+        "WHY: what you think is behind it, using what you know.\n"
+        f"One plain sentence each, of no more than {max_words} words. State both as "
+        "fact. Do not mention yourself or that you heard it."
+    )
+    return system, user
