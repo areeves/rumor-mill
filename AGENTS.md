@@ -83,6 +83,8 @@ did not change copying (runs 019-021).
 | 042 | town 1 | Qwen3.5 chain: ends with flu and a rum ban |
 | 043 | town 1 | Qwen3.5, tell 2, firsthand 4: the shop mostly stays with witnesses |
 | 044 | town 1 | As 043, seed 2: the shop lasts to the end, inside the flu story |
+| 045 | town 1 | Qwen3.5, interest: rumor 2 dies after 4; the judge nearly always says CONFLICTS |
+| 046 | town 1 | As 045, quiet-below 0: rumor 2 runs as one chain and never mentions the shop |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
@@ -188,7 +190,7 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 
 | File in `src/rumor_mill/` | Role |
 | --- | --- |
-| `cli.py` | Typer commands `run`, `show`, `mix` and `town` |
+| `cli.py` | Typer commands `run`, `show`, `mix`, `town` and `stakes` |
 | `config.py` | `RUMOR_*` environment settings |
 | `scenario.py` | Load a scenario file |
 | `models.py` | `Scenario`, `Character`, `Version`, and the `mix` probe's models |
@@ -197,6 +199,7 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 | `topology.py` | Speaker/listener pairs (only `chain` so far) |
 | `mix.py` | Probe: does one listener muddle two events? Saves to `runs/mix/` |
 | `town.py` | News read against each person's memory. Saves to `runs/town/` |
+| `interest.py` | `town --interest`: stake (embeddings) times ambiguity (model) sets reach |
 | `noise.py` | Word-dropping mishearing, Jaccard overlap metric |
 | `llm.py` | API client, output cleanup, retry on empty |
 | `store.py` | `runs/<timestamp>/meta.json` and `versions.jsonl` |

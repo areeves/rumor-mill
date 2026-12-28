@@ -36,9 +36,13 @@ services:
     environment:
       RUMOR_LLM_BASE_URL: http://llm:8080/v1
       RUMOR_LLM_MODEL: ${MODEL_REPO:-Qwen/Qwen3-4B-GGUF}
+      RUMOR_EMBED_CACHE: /app/embeddings
+      HF_HOME: /app/embeddings/hf
     volumes:
+      - embeddings:/app/embeddings
       - ./runs:/app/runs
       - ./scenarios:/app/scenarios:ro
 
 volumes:
   models:
+  embeddings:

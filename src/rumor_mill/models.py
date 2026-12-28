@@ -69,6 +69,15 @@ class Reading(BaseModel):
     recalled: str
     text: str
     """`recalled` cut to the word limit; added to their memory."""
+    stake: float | None = None
+    """With --interest: similarity of what they heard to their own facts."""
+    stake_rank: float | None = None
+    agreement: str | None = None
+    """SAME, ADDS or CONFLICTS; None if they heard only one version."""
+    judgements: list[str] | None = None
+    """The model's replies when comparing versions."""
+    tells: int | None = None
+    """How many of the next people they go on to tell."""
 
 
 class Version(BaseModel):

@@ -2,13 +2,14 @@ import random
 from pathlib import Path
 
 from rumor_mill import prompts
+from rumor_mill.interest import Stakes, classify, reach
 from rumor_mill.llm import clean
 from rumor_mill.mix import mix
 from rumor_mill.noise import mishear, similarity
 from rumor_mill.scenario import load_mix_scenario, load_scenario, load_town_scenario
 from rumor_mill.simulation import compress, simulate, strip_address
 from rumor_mill.topology import chain
-from rumor_mill.town import spread
+from rumor_mill.town import Interest, spread
 
 SCENARIO = Path(__file__).parent.parent / "scenarios" / "missing_pie.yaml"
 
@@ -179,3 +180,62 @@ def test_firsthand_people_hear_later_rumors_as_they_are():
     # They hear only the rumor itself, not their tellers as well.
     for i in (5, 10, 15):
         assert sum(r.rumor == 2 and r.holder == names[i] for r in readings) == 1
+
+
+def one_way(texts):
+    """An embedder that finds everything equally close, so every stake ranks 1."""
+    return [[1.0] for _ in texts]
+
+
+class Judge(FakeLLM):
+    """A FakeLLM that answers comparisons with a fixed label."""
+
+    def __init__(self, label):
+        super().__init__()
+        self.label = label
+
+    def complete(self, system, user, *, temperature):
+        if system.startswith("You compare"):
+            return self.label
+        return super().complete(system, user, temperature=temperature)
+
+
+def test_interested_people_tell_three():
+    town = load_town_scenario(SCENARIO.parent / "town.yaml")
+    town.rumors = town.rumors[:1]
+    names = [p.name for p in town.people]
+    readings = list(spread(town, Judge("CONFLICTS."), interest=Interest(one_way)))
+
+    # One version, stake rank 1: score 0.5, so three are told.
+    assert (readings[0].tells, readings[0].agreement) == (3, None)
+    fourth = [r for r in readings if r.holder == names[3]]
+    assert [r.source for r in fourth] == names[:3]
+    assert {r.agreement for r in fourth} == {"CONFLICTS"}
+    assert fourth[0].judgements == ["CONFLICTS."]
+
+
+def test_a_rumor_nobody_cares_about_dies():
+    town = load_town_scenario(SCENARIO.parent / "town.yaml")
+    listening = Interest(one_way, quiet_below=2, loud_above=3)
+    readings = list(spread(town, Judge("SAME"), interest=listening, firsthand=2))
+
+    # The first hearer still tells one person, who tells nobody. The second rumor
+    # starts again from each of its two witnesses.
+    names = [p.name for p in town.people]
+    assert [(r.rumor, r.holder, r.tells) for r in readings] == [
+        (1, names[0], 1),
+        (1, names[1], 0),
+        (2, names[0], 1),
+        (2, names[1], 0),
+        (2, names[10], 1),
+        (2, names[11], 0),
+    ]
+
+
+def test_scoring():
+    assert classify("**Conflicts.**") == "CONFLICTS"
+    assert classify("I cannot tell") == "ADDS"
+    assert [reach(s) for s in (0.0, 0.05, 0.34, 0.35)] == [0, 1, 1, 3]
+    stakes = Stakes(lambda texts: [[1.0, 0.0] if "milk" in t else [0.0, 1.0] for t in texts])
+    assert stakes.stake(["milk"], ["owls", "more milk"]) == 1.0
+    assert stakes.stake(["milk"], ["owls"]) == 0.0

@@ -6,6 +6,7 @@ from openai import OpenAIError
 from rich.console import Console
 from rich.markup import escape
 
+from . import interest as scoring
 from . import prompts, report
 from .config import Settings
 from .llm import OpenAICompatibleLLM
@@ -14,7 +15,7 @@ from .scenario import load_mix_scenario, load_scenario, load_town_scenario
 from .simulation import simulate
 from .store import RunLog
 from .topology import chain
-from .town import CUT_WORDS, spread
+from .town import CUT_WORDS, Interest, spread
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Watch a rumor mutate as it spreads.")
 console = Console()
@@ -133,7 +134,16 @@ def town(
     firsthand: int = typer.Option(
         1,
         min=1,
-        help="With --tell or --chain: how many hear each later rumor as it really is.",
+        help="With --tell, --chain or --interest: how many hear each later rumor as it really is.",
+    ),
+    interest: bool = typer.Option(
+        False, "--interest", help="Let each person's interest decide how many they tell."
+    ),
+    quiet_below: float = typer.Option(
+        scoring.QUIET_BELOW, min=0, help="With --interest: lower scores tell nobody. 0 for never."
+    ),
+    loud_above: float = typer.Option(
+        scoring.LOUD_ABOVE, min=0, help="With --interest: scores from here tell three."
     ),
     background: bool = typer.Option(True, help="Give people their own facts."),
     temperature: float = typer.Option(0.7, min=0, help="Temperature for readings."),
@@ -143,18 +153,36 @@ def town(
     """See what the same news means to people who know different things."""
     if pass_on and tell > 1:
         raise typer.BadParameter("use either --chain or --tell, not both")
+    if interest and (tell or pass_on):
+        raise typer.BadParameter("--interest decides who is told; drop --tell and --chain")
+    if interest and not background:
+        raise typer.BadParameter("--interest needs people's own facts")
     tell = tell or int(pass_on)
     people = load_town_scenario(scenario)
-    if firsthand > 1 and not tell:
-        raise typer.BadParameter("--firsthand needs --tell or --chain")
+    if firsthand > 1 and not (tell or interest):
+        raise typer.BadParameter("--firsthand needs --tell, --chain or --interest")
     if firsthand > len(people.people):
         raise typer.BadParameter("--firsthand is more than the number of people")
     seed = random.randrange(2**31) if seed is None else seed
     settings = Settings()
     llm = OpenAICompatibleLLM(settings, seed=seed)
+    listening, scores_meta = None, {}
+    if interest:
+        listening = Interest(_embedder(settings), quiet_below, loud_above)
+        scores_meta = {
+            "interest": {
+                "embed_model": settings.embed_model,
+                "judge_version": prompts.JUDGE_VERSION,
+                "ambiguity": scoring.AMBIGUITY,
+                "one_version": scoring.ONE_VERSION,
+                "quiet_below": quiet_below,
+                "loud_above": loud_above,
+            }
+        }
     log = RunLog.create(
         runs,
         {
+            **scores_meta,
             "scenario": people.model_dump(),
             "model": settings.llm_model,
             "seed": seed,
@@ -169,9 +197,16 @@ def town(
     )
     console.print(f"[dim]{people.title} | {settings.llm_model} | seed {seed}[/]")
     rumor = 0
+    reached: dict[int, set[str]] = {}
     try:
         for reading in spread(
-            people, llm, tell=tell, firsthand=firsthand, background=background, temperature=temperature
+            people,
+            llm,
+            tell=tell,
+            firsthand=firsthand,
+            interest=listening,
+            background=background,
+            temperature=temperature,
         ):
             with (log.path / "readings.jsonl").open("a", encoding="utf-8") as f:
                 f.write(reading.model_dump_json() + "\n")
@@ -180,11 +215,44 @@ def town(
                 console.print(f"\n[bold]Rumor {rumor}:[/] {escape(people.rumors[rumor - 1])}")
             source = f" [dim](from {escape(reading.source)})[/]" if reading.source else ""
             console.print(f"[bold]{escape(reading.holder)}[/]{source}: {escape(reading.text)}")
+            reached.setdefault(reading.rumor, set()).add(reading.holder)
+            if reading.tells is not None:
+                console.print(
+                    f"  [dim]stake rank {reading.stake_rank:.2f}, "
+                    f"{(reading.agreement or 'one version').lower()}, tells {reading.tells}[/]"
+                )
     except (OpenAIError, RuntimeError) as error:
         console.print(f"[red]Model call failed:[/] {error}")
         console.print(f"Partial run saved in {log.path}")
         raise typer.Exit(1)
+    if interest:
+        console.print()
+        for number, names in reached.items():
+            console.print(f"Rumor {number} reached {len(names)} of {len(people.people)} people.")
     console.print(f"\n[dim]{llm.calls} model calls. Saved in {log.path}[/]")
+
+
+def _embedder(settings: Settings) -> scoring.Embed:
+    try:
+        return scoring.local_embedder(settings.embed_model, settings.embed_cache)
+    except (OSError, ValueError) as error:
+        console.print(f"[red]Could not load the embedding model:[/] {escape(str(error))}")
+        raise typer.Exit(1)
+
+
+@app.command()
+def stakes(
+    scenario: Path = typer.Option(Path("scenarios/town.yaml"), help="Scenario file."),
+) -> None:
+    """Show how much each person has at stake in each rumor. Needs no model server."""
+    people = load_town_scenario(scenario)
+    measure = scoring.Stakes(_embedder(Settings()))
+    for rumor in people.rumors:
+        found = {p.name: measure.stake([rumor], p.knows) for p in people.people}
+        console.print(f"\n[bold]{escape(rumor)}[/]")
+        for name, value in sorted(found.items(), key=lambda item: -item[1]):
+            rank = scoring.rank(value, list(found.values()))
+            console.print(f"{escape(name):8} similarity {value:.3f}  rank {rank:.2f}")
 
 
 @app.command()

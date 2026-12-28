@@ -517,3 +517,53 @@ again identical.
 on one seed of two. Either way the first story absorbs it.
 
 Run: [044](runs/044-town-firsthand-seed-2/).
+
+## Interest decides who talks
+
+`town --interest`: how many people someone tells depends on their stake in the
+news and on how much the versions they heard disagree. Seed 1588420454,
+Qwen3.5 4B, on the owner's machine (run 045).
+
+| Run | Options | Rumor 1 readings | Rumor 2 readings | People reached by rumor 2 |
+|---|---|---|---|---|
+| 036 | chain | 20 | 20 | 20 |
+| 040 | tell 2 | 38 | 38 | 20 |
+| 045 | interest | 36 | 4 | 4 |
+
+- **The first rumor reaches everyone.** Ten people told three, seven told one
+  and three told nobody (Ned, Opal and Silas).
+- **The second dies at the fourth person.** Dmitri heard one version and ranked
+  second from bottom for stake: 0.05 × 0.5 = 0.025, under the 0.05 floor.
+- **The judge is not reliable.** It answered CONFLICTS 26 times, ADDS twice and
+  SAME never (repeat hearers counted by person: 11 CONFLICTS, 1 ADDS). Clara's
+  two versions both have the mayor buying milk and perhaps secretly collecting
+  cats, and it said they conflict. So the disagreement term was 1.0 for almost
+  anyone who heard two versions, and mostly measured how many they heard.
+- **Stake can bottom out.** Ranks compare a drifted version with everyone's
+  stake in the original rumor, so a version can rank below all of them (0.0),
+  which silences its hearer whatever they heard.
+- **The second rumor merges at once.** The first person to hear it blames the
+  closed shop on the mayor and the kittens.
+
+One seed, so the reach of each rumor may differ on another. The judge's lean
+towards CONFLICTS is the part to fix before reading much into this option:
+a short fixed list of pairs with known answers would measure it.
+
+Run: [045](runs/045-town-interest/).
+
+### With no quiet floor
+
+Run 045 again with `--quiet-below 0` (run 046), so nobody stays silent. The
+first 30 readings are identical.
+
+- **Both rumors reach all 20 people:** 39 readings of the first, 20 of the second.
+- **The second travels as a single chain.** Everyone told exactly one person.
+  With one version heard, the score is half the stake rank, so telling three
+  needs a rank of 0.7 or more, and the highest was 0.65. A chain gives nobody a
+  second version, so it tends to stay a chain.
+- **The closed shop is never mentioned.** The first reading already turns the
+  second rumor into the cats story, so its reach is the first story travelling
+  again, not the news.
+- **The judge is no better:** 30 CONFLICTS, 4 ADDS, no SAME.
+
+Run: [046](runs/046-town-interest-no-floor/).

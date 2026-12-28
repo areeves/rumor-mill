@@ -88,3 +88,19 @@ def interpret(
         "words. State it as fact. Do not mention yourself or that you heard it."
     )
     return system, user
+
+
+# Bump when the wording of `judge` changes.
+JUDGE_VERSION = 1
+
+
+def judge(first: str, second: str) -> tuple[str, str]:
+    system = "You compare two pieces of town gossip. Reply with one word only."
+    user = (
+        f'A: "{first}"\nB: "{second}"\n'
+        "SAME: A and B say the same thing.\n"
+        "ADDS: they differ, but both could be true.\n"
+        "CONFLICTS: they cannot both be true.\n"
+        "Reply SAME, ADDS or CONFLICTS."
+    )
+    return system, user
