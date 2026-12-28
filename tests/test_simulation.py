@@ -2,6 +2,7 @@ import random
 from pathlib import Path
 
 from rumor_mill import prompts
+from rumor_mill.absorb import CONDITIONS, absorb
 from rumor_mill.interest import Stakes, classify, reach
 from rumor_mill.llm import clean
 from rumor_mill.mix import mix
@@ -239,3 +240,31 @@ def test_scoring():
     stakes = Stakes(lambda texts: [[1.0, 0.0] if "milk" in t else [0.0, 1.0] for t in texts])
     assert stakes.stake(["milk"], ["owls", "more milk"]) == 1.0
     assert stakes.stake(["milk"], ["owls"]) == 0.0
+
+
+def test_absorb_varies_what_the_listener_holds():
+    town = load_town_scenario(SCENARIO.parent / "town.yaml")
+    person = town.people[0]
+    llm = FakeLLM()
+    results = list(absorb(town, person, llm, samples=2))
+
+    assert [r.condition for r in results] == list(CONDITIONS) * 2
+    assert len(llm.prompts) == 2 * (1 + len(CONDITIONS))
+    memories = {r.condition: r.memory for r in results[:4]}
+    earlier = results[0].earlier
+    assert memories["facts and earlier"] == [*person.knows, earlier]
+    assert memories["facts only"] == person.knows
+    assert memories["earlier only"] == [earlier]
+    assert memories["nothing"] == []
+    assert results[4].earlier != earlier
+
+
+def test_absorb_counts_words_from_each_rumor():
+    town = load_town_scenario(SCENARIO.parent / "town.yaml")
+
+    class Shop:
+        def complete(self, system, user, *, temperature):
+            return "Marta kept her shop CLOSED because of the mayor."
+
+    result = next(absorb(town, town.people[0], Shop(), samples=1))
+    assert result.has_news and result.has_old

@@ -8,6 +8,8 @@ from rich.markup import escape
 
 from . import interest as scoring
 from . import prompts, report
+from .absorb import CONDITIONS, NEWS, OLD
+from .absorb import absorb as absorb_samples
 from .config import Settings
 from .llm import OpenAICompatibleLLM
 from .mix import mix as mix_stories
@@ -230,6 +232,79 @@ def town(
         for number, names in reached.items():
             console.print(f"Rumor {number} reached {len(names)} of {len(people.people)} people.")
     console.print(f"\n[dim]{llm.calls} model calls. Saved in {log.path}[/]")
+
+
+@app.command()
+def absorb(
+    scenario: Path = typer.Option(Path("scenarios/town.yaml"), help="Scenario file."),
+    person: str = typer.Option(None, help="Who listens. The first person if omitted."),
+    samples: int = typer.Option(20, min=1, help="Readings per condition."),
+    news: str = typer.Option(NEWS, help="Pattern showing the second rumor survived."),
+    old: str = typer.Option(OLD, help="Pattern showing the first rumor came in."),
+    temperature: float = typer.Option(0.7, min=0, help="Temperature for readings."),
+    seed: int = typer.Option(None, help="Random if omitted."),
+    runs: Path = typer.Option(Path("runs/absorb"), help="Where run logs are kept."),
+) -> None:
+    """See whether the first rumor swallows the second on its first hearing."""
+    people = load_town_scenario(scenario)
+    if len(people.rumors) < 2:
+        raise typer.BadParameter("the scenario needs two rumors")
+    found = {p.name: p for p in people.people}
+    person = person or people.people[0].name
+    if person not in found:
+        raise typer.BadParameter(f"no one called {person}; choose from {', '.join(found)}")
+    seed = random.randrange(2**31) if seed is None else seed
+    settings = Settings()
+    llm = OpenAICompatibleLLM(settings, seed=seed)
+    log = RunLog.create(
+        runs,
+        {
+            "scenario": people.model_dump(),
+            "person": person,
+            "model": settings.llm_model,
+            "seed": seed,
+            "town_version": prompts.TOWN_VERSION,
+            "temperature": temperature,
+            "samples": samples,
+            "news": news,
+            "old": old,
+            "memory_words": prompts.MEMORY_WORDS,
+            "cut_words": CUT_WORDS,
+        },
+    )
+    console.print(f"[dim]{person} | {settings.llm_model} | seed {seed}[/]")
+    counts = {condition: [0, 0, 0] for condition in CONDITIONS}  # readings, news, old
+    failed = False
+    try:
+        for result in absorb_samples(
+            people,
+            found[person],
+            llm,
+            samples=samples,
+            news=news,
+            old=old,
+            temperature=temperature,
+        ):
+            with (log.path / "samples.jsonl").open("a", encoding="utf-8") as f:
+                f.write(result.model_dump_json() + "\n")
+            count = counts[result.condition]
+            count[0] += 1
+            count[1] += result.has_news
+            count[2] += result.has_old
+            mark = "news kept" if result.has_news else "news lost"
+            console.print(f"\n[bold]{result.sample}. {result.condition}[/] [dim]{mark}[/]")
+            console.print(escape(result.text))
+    except (OpenAIError, RuntimeError) as error:
+        console.print(f"[red]Model call failed:[/] {error}")
+        failed = True
+    console.print()
+    for condition, (total, kept, came_in) in counts.items():
+        console.print(
+            f"{condition:18} news kept {kept:2} of {total:2}, first rumor in {came_in:2} of {total:2}"
+        )
+    console.print(f"\n[dim]{llm.calls} model calls. Saved in {log.path}[/]")
+    if failed:
+        raise typer.Exit(1)
 
 
 def _embedder(settings: Settings) -> scoring.Embed:

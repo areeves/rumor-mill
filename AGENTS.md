@@ -124,7 +124,8 @@ consistently more or less than a chain, so `--tell 3` is not planned.
 rumor (runs 043 and 044). It carried the rumor to the end on one seed of two,
 and the first story absorbed it either way.
 
-**Next:** not chosen.
+**Next:** `absorb` (not yet run): one person reads the second rumor with and
+without their facts and their reading of the first, to see what swallows it.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
@@ -190,7 +191,7 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 
 | File in `src/rumor_mill/` | Role |
 | --- | --- |
-| `cli.py` | Typer commands `run`, `show`, `mix`, `town` and `stakes` |
+| `cli.py` | Typer commands `run`, `show`, `mix`, `town`, `absorb` and `stakes` |
 | `config.py` | `RUMOR_*` environment settings |
 | `scenario.py` | Load a scenario file |
 | `models.py` | `Scenario`, `Character`, `Version`, and the `mix` probe's models |
@@ -199,6 +200,7 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 | `topology.py` | Speaker/listener pairs (only `chain` so far) |
 | `mix.py` | Probe: does one listener muddle two events? Saves to `runs/mix/` |
 | `town.py` | News read against each person's memory. Saves to `runs/town/` |
+| `absorb.py` | Probe: does the first rumor swallow the second? Saves to `runs/absorb/` |
 | `interest.py` | `town --interest`: stake (embeddings) times ambiguity (model) sets reach |
 | `noise.py` | Word-dropping mishearing, Jaccard overlap metric |
 | `llm.py` | API client, output cleanup, retry on empty |
