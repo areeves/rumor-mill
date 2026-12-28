@@ -673,3 +673,38 @@ positions:
 
 Runs: [049](runs/049-fade-separate/), [050](runs/050-fade-separate-seed-2/),
 [051](runs/051-fade-seed-2/).
+
+## Passing on only the reason
+
+`fade --reasons-only`: each listener says what they think is behind the news,
+and only that is passed on. Seeds as before (runs 052 and 053), against plain
+`fade` (runs 048 and 051). Qwen3.5 4B, on the owner's machine.
+
+Sorted by hand as for run 048. Chains of 10 still shut at the eighth person, and
+readings of 80 over all positions:
+
+| Condition | Seed | Plain, 8th | Reasons, 8th | Plain shut | Reasons shut |
+|---|---|---|---|---|---|
+| After first rumor | 1588420454 | 3 | 0 | 32 | 17 |
+| After first rumor | 664063523 | 1 | 0 | 29 | 18 |
+| Second rumor alone | 1588420454 | 1 | 0 | 43 | 22 |
+| Second rumor alone | 664063523 | 2 | 0 | 36 | 23 |
+
+- **The news goes faster.** No chain in any condition still has the closure at
+  the eighth person.
+- **The stories turn to plots.** Share of readings, both rumors, with a word such
+  as stole, lied, bribe, conspired, secret or hid:
+
+  | Runs | First two people | Last two people |
+  |---|---|---|
+  | Plain (048, 051) | 0.27, 0.37 | 0.40, 0.55 |
+  | Reasons only (052, 053) | 0.55, 0.60 | 0.82, 0.62 |
+
+  This is a word list, so it is rough, and "hid" is partly the kittens.
+- **Each telling moves about as far as before.** A reading shares 0.32 to 0.35 of
+  its content words with what the teller said, the same range as plain. The
+  difference is in the direction of the drift, not its size.
+- **Late readings get muddled.** Names swap roles and clauses stop following from
+  each other, for example a second "Mayor Silas" in run 052.
+
+Runs: [052](runs/052-fade-reasons/), [053](runs/053-fade-reasons-seed-2/).

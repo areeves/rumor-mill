@@ -90,6 +90,8 @@ did not change copying (runs 019-021).
 | 049 | town 1 | Qwen3.5, fade --separate: the closure lasts, often as "closed early" |
 | 050 | town 1 | As 049, seed 2: the same, with less drift than plain |
 | 051 | town 1 | Plain fade, seed 2: the closure wears away |
+| 052 | town 1 | Qwen3.5, fade --reasons-only: the closure is gone by the 8th person; plots grow |
+| 053 | town 1 | As 052, seed 2: the same |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
@@ -135,6 +137,9 @@ but ties it to a cause from what they already know.
 `fade` (runs 048 and 051) found that the news wears away down a chain.
 `fade --separate` (runs 049 and 050) keeps the closure but drifts much less, so
 it stays an option.
+
+`fade --reasons-only` (runs 052 and 053) loses the news faster and turns the
+stories towards plots.
 
 **Next:** not chosen.
 
