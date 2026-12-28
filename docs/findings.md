@@ -550,3 +550,20 @@ towards CONFLICTS is the part to fix before reading much into this option:
 a short fixed list of pairs with known answers would measure it.
 
 Run: [045](runs/045-town-interest/).
+
+### With no quiet floor
+
+Run 045 again with `--quiet-below 0` (run 046), so nobody stays silent. The
+first 30 readings are identical.
+
+- **Both rumors reach all 20 people:** 39 readings of the first, 20 of the second.
+- **The second travels as a single chain.** Everyone told exactly one person.
+  With one version heard, the score is half the stake rank, so telling three
+  needs a rank of 0.7 or more, and the highest was 0.65. A chain gives nobody a
+  second version, so it tends to stay a chain.
+- **The closed shop is never mentioned.** The first reading already turns the
+  second rumor into the cats story, so its reach is the first story travelling
+  again, not the news.
+- **The judge is no better:** 30 CONFLICTS, 4 ADDS, no SAME.
+
+Run: [046](runs/046-town-interest-no-floor/).
