@@ -319,6 +319,9 @@ def fade(
     separate: bool = typer.Option(
         False, "--separate", help="Keep the news apart from the reason given for it."
     ),
+    reasons_only: bool = typer.Option(
+        False, "--reasons-only", help="Pass on only what each person thinks is behind the news."
+    ),
     temperature: float = typer.Option(0.7, min=0, help="Temperature for readings."),
     seed: int = typer.Option(None, help="Random if omitted."),
     runs: Path = typer.Option(Path("runs/fade"), help="Where run logs are kept."),
@@ -329,6 +332,8 @@ def fade(
         raise typer.BadParameter("the scenario needs two rumors")
     if length > len(people.people):
         raise typer.BadParameter("--length is more than the number of people")
+    if separate and reasons_only:
+        raise typer.BadParameter("use either --separate or --reasons-only, not both")
     seed = random.randrange(2**31) if seed is None else seed
     settings = Settings()
     llm = OpenAICompatibleLLM(settings, seed=seed)
@@ -351,6 +356,8 @@ def fade(
                 if separate
                 else {}
             ),
+            "reasons_only": reasons_only,
+            **({"reason_version": prompts.REASON_VERSION} if reasons_only else {}),
         },
     )
     console.print(f"[dim]{people.title} | {settings.llm_model} | seed {seed}[/]")
@@ -367,6 +374,7 @@ def fade(
             news=news,
             temperature=temperature,
             separate=separate,
+            reasons_only=reasons_only,
         ):
             unsplit += separate and not reading.why
             with (log.path / "readings.jsonl").open("a", encoding="utf-8") as f:

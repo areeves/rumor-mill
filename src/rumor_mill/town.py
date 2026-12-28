@@ -54,6 +54,7 @@ def spread(
     interest: Interest | None = None,
     background: bool = True,
     separate: bool = False,
+    reasons_only: bool = False,
     temperature: float = 0.7,
 ) -> Iterator[Reading]:
     """Yield each reading as it is made, one rumor at a time.
@@ -71,7 +72,9 @@ def spread(
     nothing, so a rumor can die. Whoever hears it firsthand tells at least one.
 
     With `separate`, each reading is made in two parts, the news and the reason
-    for it, and both are remembered and passed on under their own labels.
+    for it, and both are remembered and passed on under their own labels. With
+    `reasons_only`, each reading is just what they think is behind what they
+    heard, so every telling builds on the last guess.
     """
     memories = {p.name: list(p.knows) if background else [] for p in scenario.people}
     stakes = scoring.Stakes(interest.embed) if interest else None
@@ -117,7 +120,11 @@ def spread(
 
             for source, heard in versions:
                 memory = list(memories[person.name])
-                ask = prompts.interpret_separately if separate else prompts.interpret
+                ask = prompts.interpret
+                if separate:
+                    ask = prompts.interpret_separately
+                elif reasons_only:
+                    ask = prompts.interpret_reason
                 recalled = llm.complete(*ask(person.name, memory, heard), temperature=temperature)
                 claim = why = None
                 if separate:
