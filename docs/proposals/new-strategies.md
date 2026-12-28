@@ -1,7 +1,7 @@
 # Proposal: new strategies
 
 Status: ideas, none built. From a review of the docs, code and recorded runs,
-2026-12-28.
+2026-12-28, with a second review by another agent folded in.
 
 ## What seems to hold the output back
 
@@ -83,6 +83,40 @@ trustworthy GGUF still needs finding. Instruction tuning tends to reduce
 diversity, so this may drift more freely. Risk: rambling, and copying from the
 page. This extends recommendation 5.
 
+## Social structure and memory (from the second review)
+
+Much of this is also in the fuller town version in `AGENTS.md`.
+
+**Memory slots and forced merges** (that review's first choice). Each person
+holds 3-4 items. Code scores them by recency, juiciness and stake, then drops or
+fuses the weakest. Related versions are merged into one memory. Look for actors
+and motives with no single parent, fewer near copies and change after hops
+10-12. Juiciness still needs a definition. Asking harder for a merge may not be
+enough: the `mix` prompt already asked for "one piece of news" and got both
+events repeated. Merging rumor cards (A) in code would avoid relying on it.
+
+**Relationship graph.** Edges such as friend, rival or same trade carry a trust
+score that sets whether someone is told and how much is misheard. Look for
+lineages that split and meet again, and an effect of trust on which facts last.
+This is the graph that rewrite 1 needs.
+
+**Consequences.** When enough people believe something, inject a notice, an
+accusation or a counter-rumor. Logging the threshold crossings and adding one
+reactive event is enough to start.
+
+**Measurement.** Alongside the scorecard: after each hop, record actor, act,
+motive, place and time, keeping new names as well as original ones (the gap that
+deferred recommendation 3). Draw the family tree and list the hops that added
+the most. Rumor cards would supply these fields directly.
+
+**Cheap experiments.** Mundane seed events; noise that rises along the chain,
+including swapped roles; more 3-7B models, base and instruct. It also suggests
+stronger trait wording, but rewording traits was tried and not adopted (runs
+019-021), so that needs a different angle.
+
+Open questions: should eviction be scored by code or the model, how hard should
+merges be forced, and should trust affect accuracy, willingness to tell or both?
+
 ## Background
 
 - People tend to pass on negative content better than neutral
@@ -100,3 +134,7 @@ page. This extends recommendation 5.
    clearest problem.
 2. **A rumor card probe (A)**: one short chain, compared with `fade` on the same
    two seeds. If it works it is the base for both larger rewrites.
+
+The second review would start with memory slots and merges instead. That is the
+larger change; the card probe is a cheap way to find out whether merging in code
+works before building slots around it.
