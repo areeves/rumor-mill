@@ -599,3 +599,40 @@ reversals.
   may be what gets dropped.
 
 Run: [047](runs/047-absorb/).
+
+## Where in a chain the news is lost
+
+`fade`: ten chains of eight people, after the first rumor and with the closed
+shop alone. Seed 1588420454, Qwen3.5 4B, on the owner's machine (run 048).
+
+Sorted by hand: a reading **keeps** the news if it says her shop is shut or she
+is away from it, or that she cannot bake. Talk of her oven alone does not count.
+The labels are in `sorted-by-hand.tsv`.
+
+Chains still carrying it, of 10:
+
+| Position | Listener | After first rumor | Second rumor alone |
+|---|---|---|---|
+| 1 | Agnes | 6 | 9 |
+| 2 | Bert | 5 | 8 |
+| 3 | Clara | 3 | 6 |
+| 4 | Dmitri | 3 | 6 |
+| 5 | Edna | 5 | 6 |
+| 6 | Felix | 3 | 5 |
+| 7 | Greta | 4 | 2 |
+| 8 | Hollis | 3 | 1 |
+
+- **It fades with or without the first rumor.** After eight people few chains
+  still carry it in either condition.
+- **The first rumor seems to cost it early**, at the first hearing, but not by
+  the end. Ten chains cannot settle either: readings within a chain depend on
+  each other, and the gap at the end is two chains.
+- **The day goes first.** "Tuesday" is in 3 of 80 readings after the first rumor
+  and 1 of 80 alone, none past the second person.
+- **It can come back.** After the first rumor, chains 5 and 6 regain a shut shop
+  at Edna, who knows that Marta closes it whenever she likes. That is partly her
+  knowledge rather than the news surviving.
+- **The word match overcounts** late in a chain: at position 8 it says 4 and 5
+  where the readings say 3 and 1.
+
+Run: [048](runs/048-fade/).
