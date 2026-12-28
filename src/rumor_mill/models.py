@@ -94,6 +94,23 @@ class AbsorbSample(BaseModel):
     has_old: bool
 
 
+class FadeReading(BaseModel):
+    """One reading in the `fade` probe."""
+
+    chain: int
+    condition: str
+    position: int
+    """Place in the chain, from 1."""
+    rumor: int
+    holder: str
+    heard: str
+    memory: list[str]
+    recalled: str
+    text: str
+    has_news: bool
+    """Word match on a reading of the second rumor; always False for the first."""
+
+
 class Version(BaseModel):
     """One character's memory of the rumor. `parent_id` forms the family tree."""
 
