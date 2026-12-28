@@ -43,7 +43,6 @@ docker compose run --rm cli town --tell 2         # each reading goes to two mor
 docker compose run --rm cli town --tell 2 --firsthand 4  # four hear later rumors directly
 docker compose run --rm cli town --interest              # interest decides how many are told
 docker compose run --rm cli absorb                       # is new news swallowed by old?
-docker compose run --rm cli fade                         # where in a chain is new news lost?
 docker compose run --rm --no-deps cli stakes             # who cares about each rumor (no LLM)
 docker compose run --rm cli --help
 ```

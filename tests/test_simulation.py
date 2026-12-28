@@ -3,7 +3,6 @@ from pathlib import Path
 
 from rumor_mill import prompts
 from rumor_mill.absorb import CONDITIONS, absorb
-from rumor_mill.fade import AFTER, ALONE, fade
 from rumor_mill.interest import Stakes, classify, reach
 from rumor_mill.llm import clean
 from rumor_mill.mix import mix
@@ -269,22 +268,3 @@ def test_absorb_counts_words_from_each_rumor():
 
     result = next(absorb(town, town.people[0], Shop(), samples=1))
     assert result.has_news and result.has_old
-
-
-def test_fade_runs_each_chain_with_and_without_the_first_rumor():
-    town = load_town_scenario(SCENARIO.parent / "town.yaml")
-    llm = FakeLLM()
-    readings = list(fade(town, llm, chains=2, length=3))
-
-    assert len(llm.prompts) == 2 * 3 * 3
-    one = [r for r in readings if r.chain == 1]
-    after = [r for r in one if r.condition == AFTER]
-    alone = [r for r in one if r.condition == ALONE]
-    assert [(r.rumor, r.position) for r in after] == [
-        (1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (2, 3)
-    ]
-    assert [(r.rumor, r.position) for r in alone] == [(2, 1), (2, 2), (2, 3)]
-    assert alone[0].heard == town.rumors[1]
-    assert alone[1].heard == alone[0].text
-    assert alone[0].memory == town.people[0].knows
-    assert after[3].memory == [*town.people[0].knows, after[0].text]

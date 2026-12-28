@@ -11,9 +11,6 @@ from . import prompts, report
 from .absorb import CONDITIONS, NEWS, OLD
 from .absorb import absorb as absorb_samples
 from .config import Settings
-from .fade import AFTER, ALONE
-from .fade import NEWS as FADE_NEWS
-from .fade import fade as fade_chains
 from .llm import OpenAICompatibleLLM
 from .mix import mix as mix_stories
 from .scenario import load_mix_scenario, load_scenario, load_town_scenario
@@ -305,79 +302,6 @@ def absorb(
         console.print(
             f"{condition:18} news kept {kept:2} of {total:2}, first rumor in {came_in:2} of {total:2}"
         )
-    console.print(f"\n[dim]{llm.calls} model calls. Saved in {log.path}[/]")
-    if failed:
-        raise typer.Exit(1)
-
-
-@app.command()
-def fade(
-    scenario: Path = typer.Option(Path("scenarios/town.yaml"), help="Scenario file."),
-    chains: int = typer.Option(10, min=1, help="Chains per condition."),
-    length: int = typer.Option(8, min=2, help="People in each chain."),
-    news: str = typer.Option(FADE_NEWS, help="Pattern showing the second rumor survived."),
-    temperature: float = typer.Option(0.7, min=0, help="Temperature for readings."),
-    seed: int = typer.Option(None, help="Random if omitted."),
-    runs: Path = typer.Option(Path("runs/fade"), help="Where run logs are kept."),
-) -> None:
-    """Follow the second rumor down many short chains to see where its news is lost."""
-    people = load_town_scenario(scenario)
-    if len(people.rumors) < 2:
-        raise typer.BadParameter("the scenario needs two rumors")
-    if length > len(people.people):
-        raise typer.BadParameter("--length is more than the number of people")
-    seed = random.randrange(2**31) if seed is None else seed
-    settings = Settings()
-    llm = OpenAICompatibleLLM(settings, seed=seed)
-    log = RunLog.create(
-        runs,
-        {
-            "scenario": people.model_dump(),
-            "model": settings.llm_model,
-            "seed": seed,
-            "town_version": prompts.TOWN_VERSION,
-            "temperature": temperature,
-            "chains": chains,
-            "length": length,
-            "news": news,
-            "memory_words": prompts.MEMORY_WORDS,
-            "cut_words": CUT_WORDS,
-        },
-    )
-    console.print(f"[dim]{people.title} | {settings.llm_model} | seed {seed}[/]")
-    # For each condition and position: readings of the second rumor, and matches.
-    counts = {condition: [[0, 0] for _ in range(length)] for condition in (AFTER, ALONE)}
-    failed = False
-    try:
-        for reading in fade_chains(
-            people,
-            llm,
-            chains=chains,
-            length=length,
-            news=news,
-            temperature=temperature,
-        ):
-            with (log.path / "readings.jsonl").open("a", encoding="utf-8") as f:
-                f.write(reading.model_dump_json() + "\n")
-            if reading.rumor == 2:
-                count = counts[reading.condition][reading.position - 1]
-                count[0] += 1
-                count[1] += reading.has_news
-            console.print(
-                f"\n[bold]Chain {reading.chain}, {reading.condition}, rumor {reading.rumor}, "
-                f"{escape(reading.holder)}[/]"
-            )
-            console.print(escape(reading.text))
-    except (OpenAIError, RuntimeError) as error:
-        console.print(f"[red]Model call failed:[/] {error}")
-        failed = True
-    console.print("\nReadings that still match the news (a rough word match):")
-    for position, person in enumerate(people.people[:length]):
-        line = f"{position + 1:2}. {escape(person.name):8}"
-        for condition, found in counts.items():
-            total, kept = found[position]
-            line += f"  {condition} {kept:2} of {total:2}"
-        console.print(line)
     console.print(f"\n[dim]{llm.calls} model calls. Saved in {log.path}[/]")
     if failed:
         raise typer.Exit(1)
