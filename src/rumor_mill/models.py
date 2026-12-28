@@ -80,6 +80,20 @@ class Reading(BaseModel):
     """How many of the next people they go on to tell."""
 
 
+class AbsorbSample(BaseModel):
+    """One reading of the second rumor in the `absorb` probe."""
+
+    sample: int
+    condition: str
+    earlier: str
+    """The reading of the first rumor made for this sample."""
+    memory: list[str]
+    recalled: str
+    text: str
+    has_news: bool
+    has_old: bool
+
+
 class Version(BaseModel):
     """One character's memory of the rumor. `parent_id` forms the family tree."""
 

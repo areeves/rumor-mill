@@ -567,3 +567,35 @@ first 30 readings are identical.
 - **The judge is no better:** 30 CONFLICTS, 4 ADDS, no SAME.
 
 Run: [046](runs/046-town-interest-no-floor/).
+
+## Does the first rumor swallow the second?
+
+`absorb`: Agnes reads the closed-shop rumor 20 times under each of four
+conditions. Seed 1588420454, Qwen3.5 4B, on the owner's machine (run 047).
+
+The command's word match misleads here: it misses "stayed home" and "stopped
+baking", and counts "so she could open her shop". The readings were therefore
+also sorted by hand. **Kept** means she did not open or work that day,
+**changed** means she closed early, and **lost** covers the rest, including
+reversals.
+
+| What Agnes holds | Kept | Changed | Lost (sample numbers) | Mayor comes in | Word match |
+|---|---|---|---|---|---|
+| Facts and earlier reading | 14 | 1 | 5 (6, 9, 10, 11, 15) | 11 | 17 |
+| Facts only | 15 | 3 | 2 (1, 2) | 0 | 15 |
+| Earlier reading only | 13 | 1 | 6 (7, 8, 10, 12, 15, 20) | 18 | 8 |
+| Nothing | 20 | 0 | 0 | 0 | 17 |
+
+- **The news mostly survives the first hearing.** Run 046, where the first
+  reading dropped it, was one of the less common outcomes.
+- **Knowing anything costs some of it.** With nothing, all 20 keep it. With
+  facts, the earlier reading or both, 13 to 15 do; 20 samples cannot separate
+  those three.
+- **What changes is the reason.** With facts or the earlier reading, the closure
+  usually comes with a cause taken from them, mostly the cats. The mayor arrives
+  through the earlier reading: he is in none of the "facts only" readings.
+- **Not measured:** how much is lost at each later retelling, where Agnes's
+  reading is what gets heard. The news now sits beside an invented cause, and
+  may be what gets dropped.
+
+Run: [047](runs/047-absorb/).
