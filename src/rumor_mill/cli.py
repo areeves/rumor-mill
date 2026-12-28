@@ -322,6 +322,9 @@ def fade(
     reasons_only: bool = typer.Option(
         False, "--reasons-only", help="Pass on only what each person thinks is behind the news."
     ),
+    one_fact: bool = typer.Option(
+        False, "--one-fact", help="Give each listener only the fact closest to what they heard."
+    ),
     temperature: float = typer.Option(0.7, min=0, help="Temperature for readings."),
     seed: int = typer.Option(None, help="Random if omitted."),
     runs: Path = typer.Option(Path("runs/fade"), help="Where run logs are kept."),
@@ -334,9 +337,12 @@ def fade(
         raise typer.BadParameter("--length is more than the number of people")
     if separate and reasons_only:
         raise typer.BadParameter("use either --separate or --reasons-only, not both")
+    if one_fact and (separate or reasons_only):
+        raise typer.BadParameter("--one-fact does not combine with --separate or --reasons-only")
     seed = random.randrange(2**31) if seed is None else seed
     settings = Settings()
     llm = OpenAICompatibleLLM(settings, seed=seed)
+    closest = scoring.Stakes(_embedder(settings)) if one_fact else None
     log = RunLog.create(
         runs,
         {
@@ -358,6 +364,12 @@ def fade(
             ),
             "reasons_only": reasons_only,
             **({"reason_version": prompts.REASON_VERSION} if reasons_only else {}),
+            "one_fact": one_fact,
+            **(
+                {"one_fact_version": prompts.ONE_FACT_VERSION, "embed_model": settings.embed_model}
+                if one_fact
+                else {}
+            ),
         },
     )
     console.print(f"[dim]{people.title} | {settings.llm_model} | seed {seed}[/]")
@@ -375,6 +387,7 @@ def fade(
             temperature=temperature,
             separate=separate,
             reasons_only=reasons_only,
+            one_fact=closest,
         ):
             unsplit += separate and not reading.why
             with (log.path / "readings.jsonl").open("a", encoding="utf-8") as f:

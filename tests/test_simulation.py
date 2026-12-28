@@ -320,3 +320,31 @@ def test_reasons_only_passes_each_guess_on():
     assert all("what do you think is behind it" in p.lower() for p in llm.prompts)
     assert readings[1].heard == readings[0].text
     assert readings[1].why is None
+
+
+def test_one_fact_shows_the_closest_fact_and_keeps_rumors_apart():
+    town = load_town_scenario(SCENARIO.parent / "town.yaml")
+    first, second = town.people[:2]
+    favourites = {first.knows[2], second.knows[1]}
+    # Whatever is heard is closest to each person's favourite fact.
+    embed = lambda texts: [
+        [0.0, 1.0] if t in {k for p in town.people for k in p.knows} - favourites else [1.0, 0.0]
+        for t in texts
+    ]
+    llm = FakeLLM()
+    readings = list(fade(town, llm, chains=1, length=2, one_fact=Stakes(embed)))
+
+    after = [r for r in readings if r.condition == AFTER]
+    alone = [r for r in readings if r.condition == ALONE]
+    assert alone[0].memory == [first.knows[2]]
+    assert alone[1].memory == [second.knows[1]]
+    assert after[2].memory == [first.knows[2], after[0].text]
+    prompt = llm.prompts[2]  # Agnes on the second rumor, after the first
+    assert f"Rumors you heard earlier:\n- {after[0].text}" in prompt
+    assert first.knows[0] not in prompt
+
+
+def test_one_fact_without_earlier_readings_differs_only_in_the_facts():
+    assert prompts.interpret("Agnes", ["A."], "News.") == prompts.interpret(
+        "Agnes", ["A."], "News.", rumors=[]
+    )

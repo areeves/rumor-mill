@@ -46,6 +46,7 @@ docker compose run --rm cli absorb                       # is new news swallowed
 docker compose run --rm cli fade                         # where in a chain is new news lost?
 docker compose run --rm cli fade --separate              # keep news apart from reasons
 docker compose run --rm cli fade --reasons-only          # pass on only the guesses
+docker compose run --rm cli fade --one-fact              # each listener uses one relevant fact
 docker compose run --rm --no-deps cli stakes             # who cares about each rumor (no LLM)
 docker compose run --rm cli --help
 ```

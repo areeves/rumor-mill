@@ -7,6 +7,7 @@ after the first rumor has gone round and with the second rumor alone.
 import re
 from collections.abc import Iterator
 
+from .interest import Stakes
 from .llm import LLM
 from .models import FadeReading, TownScenario
 from .town import spread
@@ -28,6 +29,7 @@ def fade(
     temperature: float = 0.7,
     separate: bool = False,
     reasons_only: bool = False,
+    one_fact: Stakes | None = None,
 ) -> Iterator[FadeReading]:
     """Yield the readings of `chains` chains in each condition, taken in turn."""
     first, second = scenario.rumors[:2]
@@ -44,6 +46,7 @@ def fade(
                 temperature=temperature,
                 separate=separate,
                 reasons_only=reasons_only,
+                one_fact=one_fact,
             ):
                 rumor = 2 if rumors[reading.rumor - 1] == second else 1
                 yield FadeReading(
