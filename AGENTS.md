@@ -81,6 +81,7 @@ did not change copying (runs 019-021).
 | 042 | town 1 | Qwen3.5 chain: ends with flu and a rum ban |
 | 043 | town 1 | Qwen3.5, tell 2, firsthand 4: the shop mostly stays with witnesses |
 | 044 | town 1 | As 043, seed 2: the shop lasts to the end, inside the flu story |
+| 045 | town 1 | Qwen3.5, interest: rumor 2 dies after 4; the judge nearly always says CONFLICTS |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
