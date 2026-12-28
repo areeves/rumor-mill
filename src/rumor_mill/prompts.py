@@ -128,3 +128,22 @@ def interpret_separately(
         "fact. Do not mention yourself or that you heard it."
     )
     return system, user
+
+
+# Bump when the wording of `interpret_reason` changes.
+REASON_VERSION = 1
+
+
+def interpret_reason(
+    name: str, memory: list[str], news: str, max_words: int = MEMORY_WORDS
+) -> tuple[str, str]:
+    """As `interpret`, but asks only what is behind the news."""
+    system, _ = interpret(name, memory, news)
+    user = (
+        f'You just heard this: "{news}"\n'
+        "What do you think is behind it, using what you know? Reply with your "
+        f"explanation only, in one or two plain sentences of no more than {max_words} "
+        "words. Say who did what. Do not repeat what you heard. State it as fact. "
+        "Do not mention yourself or that you heard it."
+    )
+    return system, user

@@ -310,3 +310,13 @@ def test_separate_parts_are_passed_on_and_only_the_news_is_matched():
     passed = "What happened: A basket was seen. Possible reason: The shop is closed."
     assert readings[1].heard == passed
     assert not any(r.has_news for r in readings)
+
+
+def test_reasons_only_passes_each_guess_on():
+    town = load_town_scenario(SCENARIO.parent / "town.yaml")
+    llm = FakeLLM()
+    readings = list(fade(town, llm, chains=1, length=2, reasons_only=True))
+
+    assert all("what do you think is behind it" in p.lower() for p in llm.prompts)
+    assert readings[1].heard == readings[0].text
+    assert readings[1].why is None
