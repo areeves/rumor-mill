@@ -87,6 +87,9 @@ did not change copying (runs 019-021).
 | 046 | town 1 | As 045, quiet-below 0: rumor 2 runs as one chain and never mentions the shop |
 | 047 | town 1 | Qwen3.5, absorb: the shop mostly survives the first hearing |
 | 048 | town 1 | Qwen3.5, fade: the shop wears away down the chain, with or without rumor 1 |
+| 049 | town 1 | Qwen3.5, fade --separate: the closure lasts, often as "closed early" |
+| 050 | town 1 | As 049, seed 2: the same, with less drift than plain |
+| 051 | town 1 | Plain fade, seed 2: the closure wears away |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
@@ -129,8 +132,9 @@ and the first story absorbed it either way.
 `absorb` (run 047) found that the first person mostly keeps the second rumor,
 but ties it to a cause from what they already know.
 
-`fade` (run 048) found that the news wears away down a chain with or without
-the first rumor.
+`fade` (runs 048 and 051) found that the news wears away down a chain.
+`fade --separate` (runs 049 and 050) keeps the closure but drifts much less, so
+it stays an option.
 
 **Next:** not chosen.
 

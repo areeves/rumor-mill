@@ -26,6 +26,7 @@ def fade(
     length: int,
     news: str = NEWS,
     temperature: float = 0.7,
+    separate: bool = False,
 ) -> Iterator[FadeReading]:
     """Yield the readings of `chains` chains in each condition, taken in turn."""
     first, second = scenario.rumors[:2]
@@ -35,7 +36,9 @@ def fade(
     for chain in range(1, chains + 1):
         for condition, rumors in conditions.items():
             town = scenario.model_copy(update={"rumors": rumors, "people": people})
-            for reading in spread(town, llm, tell=1, temperature=temperature):
+            for reading in spread(
+                town, llm, tell=1, temperature=temperature, separate=separate
+            ):
                 rumor = 2 if rumors[reading.rumor - 1] == second else 1
                 yield FadeReading(
                     chain=chain,
@@ -47,5 +50,8 @@ def fade(
                     memory=reading.memory,
                     recalled=reading.recalled,
                     text=reading.text,
-                    has_news=rumor == 2 and bool(re.search(news, reading.text, re.IGNORECASE)),
+                    claim=reading.claim,
+                    why=reading.why,
+                    has_news=rumor == 2
+                    and bool(re.search(news, reading.claim or reading.text, re.IGNORECASE)),
                 )

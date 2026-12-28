@@ -636,3 +636,40 @@ Chains still carrying it, of 10:
   where the readings say 3 and 1.
 
 Run: [048](runs/048-fade/).
+
+## Keeping the news apart from the reason
+
+`fade --separate`: each listener gives the news and what they think is behind it
+as two parts, and passes both on. Two seeds (runs 049 and 050), against plain
+`fade` on the same seeds (runs 048 and 051). Qwen3.5 4B, on the owner's machine.
+
+Sorted by hand as for run 048, on the news part: **shut** means her shop is shut
+or she is away from it, including "closed early". **Not early** leaves those
+out, since "closed early" is no longer the news. Each run's labels are in its
+`sorted-by-hand.tsv`.
+
+Chains of 10 still shut at the eighth person, and readings of 80 over all
+positions:
+
+| Condition | Seed | Plain, 8th | Separate, 8th | Plain shut | Separate shut | Plain not early | Separate not early |
+|---|---|---|---|---|---|---|---|
+| After first rumor | 1588420454 | 3 | 7 | 32 | 68 | 32 | 30 |
+| After first rumor | 664063523 | 1 | 8 | 29 | 71 | 26 | 47 |
+| Second rumor alone | 1588420454 | 1 | 10 | 43 | 80 | 43 | 71 |
+| Second rumor alone | 664063523 | 2 | 10 | 36 | 80 | 36 | 50 |
+
+- **The closure lasts.** On both seeds and in both conditions it is in nearly
+  every chain at the end, against a few in plain runs.
+- **The exact claim lasts less well.** Much of the gain is "closed early". After
+  the first rumor on seed 1588420454, "not early" is no better than plain.
+- **Rumors drift much less.** Across both rumors the news part repeats the
+  teller's word for word in 21 to 33 of 70 hand-overs. In plain runs 051 it is
+  0 or 1. For a project after amusing drift, that is a real cost.
+- **A third of replies skipped the labels** (73 and 83 of 240): two sentences
+  with no "NEWS:" or "WHY:". Those were passed on unlabelled and cut to 20
+  words, so the option was only partly applied.
+- **What helped is not isolated.** The prompt separates the parts and also says
+  to add nothing to the news. Either could be doing the work.
+
+Runs: [049](runs/049-fade-separate/), [050](runs/050-fade-separate-seed-2/),
+[051](runs/051-fade-seed-2/).
