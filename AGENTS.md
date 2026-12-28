@@ -85,6 +85,7 @@ did not change copying (runs 019-021).
 | 044 | town 1 | As 043, seed 2: the shop lasts to the end, inside the flu story |
 | 045 | town 1 | Qwen3.5, interest: rumor 2 dies after 4; the judge nearly always says CONFLICTS |
 | 046 | town 1 | As 045, quiet-below 0: rumor 2 runs as one chain and never mentions the shop |
+| 047 | town 1 | Qwen3.5, absorb: the shop mostly survives the first hearing |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
@@ -124,8 +125,10 @@ consistently more or less than a chain, so `--tell 3` is not planned.
 rumor (runs 043 and 044). It carried the rumor to the end on one seed of two,
 and the first story absorbed it either way.
 
-**Next:** `absorb` (not yet run): one person reads the second rumor with and
-without their facts and their reading of the first, to see what swallows it.
+`absorb` (run 047) found that the first person mostly keeps the second rumor,
+but ties it to a cause from what they already know.
+
+**Next:** not chosen.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
