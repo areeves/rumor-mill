@@ -26,7 +26,7 @@ distorts. Success means amusing, traceable drift, not accuracy.
 
 ## Current state
 
-*Last updated 2026-12-26.*
+*Last updated 2026-12-29.*
 
 Iteration 1 works: a single chain of 20 characters, two model calls per hop
 (tell, recall). Prompts are at version 4. A leading "Name," is now removed from
@@ -92,6 +92,8 @@ did not change copying (runs 019-021).
 | 051 | town 1 | Plain fade, seed 2: the closure wears away |
 | 052 | town 1 | Qwen3.5, fade --reasons-only: the closure is gone by the 8th person; plots grow |
 | 053 | town 1 | As 052, seed 2: the same |
+| 054 | town 1 | Qwen3.5, fade --one-fact, stopped early: the closure lasts better, less drift |
+| 055 | town 1 | As 054, seed 2: alone it lasts; after rumor 1 it is mostly lost at once |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
@@ -141,7 +143,12 @@ it stays an option.
 `fade --reasons-only` (runs 052 and 053) loses the news faster and turns the
 stories towards plots.
 
-**Next:** not chosen.
+`fade --one-fact` (runs 054 and 055) keeps a lone rumor's closure much longer
+but drifts less, so it stays an option. After the first rumor the two seeds
+disagree.
+
+**Next:** not chosen. `docs/proposals/new-strategies.md` suggests a rumor card
+probe.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
