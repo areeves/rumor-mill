@@ -55,6 +55,7 @@ def spread(
     background: bool = True,
     separate: bool = False,
     reasons_only: bool = False,
+    one_fact: scoring.Stakes | None = None,
     temperature: float = 0.7,
 ) -> Iterator[Reading]:
     """Yield each reading as it is made, one rumor at a time.
@@ -75,7 +76,13 @@ def spread(
     for it, and both are remembered and passed on under their own labels. With
     `reasons_only`, each reading is just what they think is behind what they
     heard, so every telling builds on the last guess.
+
+    With `one_fact`, each reading is made from only the fact closest to what was
+    heard, with earlier readings listed as rumors and not as knowledge. It does
+    not combine with `separate` or `reasons_only`.
     """
+    if one_fact and (separate or reasons_only):
+        raise ValueError("one_fact does not combine with separate or reasons_only")
     memories = {p.name: list(p.knows) if background else [] for p in scenario.people}
     stakes = scoring.Stakes(interest.embed) if interest else None
     number = 0
@@ -125,7 +132,17 @@ def spread(
                     ask = prompts.interpret_separately
                 elif reasons_only:
                     ask = prompts.interpret_reason
-                recalled = llm.complete(*ask(person.name, memory, heard), temperature=temperature)
+                earlier = None
+                if one_fact:
+                    known = len(person.knows) if background else 0
+                    facts, earlier = memory[:known], memory[known:]
+                    if facts:
+                        facts = [max(facts, key=lambda f: one_fact.stake([heard], [f]))]
+                    memory = facts + earlier  # record only what the model is shown
+                    prompt = prompts.interpret(person.name, facts, heard, rumors=earlier)
+                else:
+                    prompt = ask(person.name, memory, heard)
+                recalled = llm.complete(*prompt, temperature=temperature)
                 claim = why = None
                 if separate:
                     claim, why = split_reading(recalled, person.name)

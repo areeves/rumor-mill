@@ -75,12 +75,23 @@ def mix(first: str, second: str, max_words: int = MEMORY_WORDS) -> tuple[str, st
 TOWN_VERSION = 1
 
 
+# Bump when the wording used with `fade --one-fact` changes.
+ONE_FACT_VERSION = 1
+
+
 def interpret(
-    name: str, memory: list[str], news: str, max_words: int = MEMORY_WORDS
+    name: str,
+    memory: list[str],
+    news: str,
+    max_words: int = MEMORY_WORDS,
+    rumors: list[str] | None = None,
 ) -> tuple[str, str]:
+    """`rumors` are earlier readings listed apart from what the person knows."""
     system = f"You are {name}, who lives in a small town."
     if memory:
         system += " This is what you know:\n" + "\n".join(f"- {item}" for item in memory)
+    if rumors:
+        system += "\nRumors you heard earlier:\n" + "\n".join(f"- {item}" for item in rumors)
     user = (
         f'You just heard this: "{news}"\n'
         "What do you take it to mean? Reply with the news as you now understand it, "

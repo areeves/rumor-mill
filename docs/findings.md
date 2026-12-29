@@ -708,3 +708,49 @@ readings of 80 over all positions:
   each other, for example a second "Mayor Silas" in run 052.
 
 Runs: [052](runs/052-fade-reasons/), [053](runs/053-fade-reasons-seed-2/).
+
+## One fact per listener
+
+`fade --one-fact`: each listener is given only the fact closest to what they
+just heard, and their earlier reading is listed as a rumor. Seeds as before
+(runs 054 and 055), against plain `fade` (runs 048 and 051). Qwen3.5 4B, on the
+owner's machine.
+
+**Both runs stopped early**, with 109 and 104 of 240 readings. Everything below
+uses chains 1-4, which are complete in all four runs.
+
+Sorted by hand as for run 048, by one reader who knew which runs were which.
+Readings with the shop still shut, of 32, and chains still shut at the eighth
+person, of 4:
+
+| Condition | Seed | Plain shut | One fact shut | Plain 8th | One fact 8th |
+|---|---|---|---|---|---|
+| Second rumor alone | 1588420454 | 16 | 27 | 0 | 3 |
+| Second rumor alone | 664063523 | 17 | 32 | 0 | 4 |
+| After first rumor | 1588420454 | 11 | 20 | 1 | 2 |
+| After first rumor | 664063523 | 15 | 2 | 1 | 0 |
+
+- **Alone, the closure lasts much better** on both seeds. This condition differs
+  from plain only in the number of facts. 8 of the 27 on the first seed say
+  "closed early" or "stop baking", so 19 keep the exact news.
+- **After the first rumor the seeds disagree.** On the second, three of the four
+  chains lose the closure at the first hearing.
+- **Readings stick closer to what was heard.** Share of content words, both
+  conditions and rumors:
+
+  | | First two, from heard | First two, new | Last two, from heard | Last two, new |
+  |---|---|---|---|---|
+  | Plain (048, 051) | 0.33, 0.36 | 0.34, 0.32 | 0.50, 0.57 | 0.35, 0.29 |
+  | One fact (054, 055) | 0.41, 0.42 | 0.39, 0.37 | 0.66, 0.68 | 0.26, 0.23 |
+
+  Late readings bring in fewer new words, so there is less drift by then.
+- **The chosen fact is nearly fixed** by the news. Agnes gets the cat allergy for
+  the second rumor every time, and it becomes the reason in most chains.
+- **A fact can add the wrong person.** Agnes's pick for the first rumor is
+  "Dmitri walks past the library", and some chains then make Dmitri the mayor.
+
+**Verdict:** it does what it was meant to for a rumor on its own, at the price
+of drift, much as `--separate` did. It stays an option. Four chains per
+condition is a small sample.
+
+Runs: [054](runs/054-fade-one-fact/), [055](runs/055-fade-one-fact-seed-2/).
