@@ -54,7 +54,34 @@ docker compose run --rm cli --help
 A seed fixes which words are misheard and is passed to the model, though model
 output can still vary between machines and builds.
 
-Each run is saved under `runs/<timestamp>/`. To change the model or file
+## Long runs
+
+Every run can be stopped and carried on. Its folder holds the settings, each
+model call as it was answered, the results and `run.log`: what was printed,
+each call's duration, warnings and errors.
+
+```sh
+docker compose run --rm --no-deps cli init fade --seed 42   # create, don't run; prints the ID
+docker compose run --rm cli work                            # do every unfinished run, oldest first
+docker compose run --rm cli work <ID>                       # or just one
+docker compose run --rm --no-deps cli status                # how far each has got
+docker compose --profile worker up -d worker                # keep working, also after restarts
+docker compose --profile worker logs -f worker
+docker compose --profile worker down                        # stop the worker and the model
+```
+
+`init` takes the same options as `run`, `mix`, `town`, `absorb` and `fade`, which
+still create and do a run in one go. A run resumes by answering its calls from
+`calls.jsonl` until they run out. It must use the same model, and the same code:
+if a prompt differs from the logged one, the run is marked failed. A run that
+fails three times with no progress is also given up on; `work --retry-failed`
+tries again. An unreachable model server does not count.
+
+If `run.log` says an attempt "ended without saying why", the process was killed
+or Docker or the machine stopped. The model server's own log is
+`docker compose logs llm`.
+
+Each run is saved under `runs/`, in a folder named for when it was made. To change the model or file
 ownership, copy `.env.example` to `.env`. For an NVIDIA GPU:
 
 ```sh

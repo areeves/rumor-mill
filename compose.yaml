@@ -13,6 +13,8 @@ services:
       # Keep downloaded weights in the volume, whichever cache this build uses.
       LLAMA_CACHE: /models
       HF_HOME: /models
+    # Comes back after a crash or a Docker restart, until `down`.
+    restart: unless-stopped
     volumes:
       - models:/models
     healthcheck:
@@ -23,7 +25,7 @@ services:
       # The first start downloads the model (a few GB).
       start_period: 60m
 
-  cli:
+  cli: &cli
     build: .
     image: rumor-mill-cli
     # Rebuild on each run so code edits take effect (cached when unchanged).
@@ -42,6 +44,14 @@ services:
       - embeddings:/app/embeddings
       - ./runs:/app/runs
       - ./scenarios:/app/scenarios:ro
+
+  # Stays up and finishes whatever runs are waiting:
+  #   docker compose --profile worker up -d worker
+  worker:
+    <<: *cli
+    profiles: ["worker"]
+    command: ["work", "--watch"]
+    restart: unless-stopped
 
 volumes:
   models:
