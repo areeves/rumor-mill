@@ -152,9 +152,10 @@ disagree.
 `card` (runs 056 and 057) keeps the closure and reads well, but piles up little,
 and `sharpen` is lost because each person rates the card afresh.
 
-**Next:** let the code keep `how_bad`, carried from card to card instead of
-filled in by the model, and have the teller show it more plainly. Then sharpen
-can build down a chain. Compare on the same two seeds.
+**Next:** run `card` again on both seeds, now that the code keeps `how_bad` and
+the teller is told more plainly how to show it (card version 2). Compare with
+runs 056 and 057: does a sharpened rumor stay sharp and read as worse, and do
+the tone's own words leak into the news?
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
