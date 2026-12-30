@@ -15,6 +15,7 @@ KINDS = {
     "town": ["--chain"],
     "absorb": ["--samples", "2"],
     "fade": ["--chains", "1", "--length", "3"],
+    "card": ["--chains", "1", "--length", "3"],
 }
 
 
@@ -28,11 +29,22 @@ class Model:
     def __init__(self, settings, *, seed):
         self.seed, self.calls = seed, 0
 
-    def complete(self, system, user, *, temperature):
+    def complete(self, system, user, *, temperature, schema=None):
         self.calls += 1
         Model.made += 1
         if Model.made == Model.fail_at:
             raise Model.error
+        if schema:
+            return json.dumps(
+                {
+                    "who": "Marta",
+                    "did_what": "kept the shop shut",
+                    "to_whom": "",
+                    "where": "the bakery",
+                    "why": "",
+                    "how_bad": 2,
+                }
+            )
         return f"The shop stayed shut, take {self.seed + self.calls}."
 
 

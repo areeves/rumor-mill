@@ -28,11 +28,15 @@ class ReplayLLM:
         """Requests sent to the model, counting retries, over all attempts."""
         return getattr(self.inner, "calls", self.done)
 
-    def complete(self, system: str, user: str, *, temperature: float) -> str:
-        asked = {"system": system, "user": user, "temperature": temperature}
+    def complete(
+        self, system: str, user: str, *, temperature: float, schema: dict | None = None
+    ) -> str:
+        # Left out when there is none, so that older logs still replay.
+        extra = {} if schema is None else {"schema": schema}
+        asked = {"system": system, "user": user, "temperature": temperature, **extra}
         if self.done < len(self.logged):
             call = self.logged[self.done]
-            if any(call[key] != value for key, value in asked.items()):
+            if any(call.get(key) != value for key, value in asked.items()):
                 raise Changed(
                     f"call {self.done + 1} is not the one in calls.jsonl; the code or "
                     "scenario has changed since this run started"
@@ -42,7 +46,7 @@ class ReplayLLM:
             self.done += 1
             return call["reply"]
         started = time.monotonic()
-        reply = self.inner.complete(system, user, temperature=temperature)
+        reply = self.inner.complete(system, user, temperature=temperature, **extra)
         self.done += 1
         self.new += 1
         self.run.log_call({**asked, "reply": reply, "calls": self.calls})

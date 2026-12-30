@@ -1,12 +1,14 @@
 """Do a run, going only by what its meta.json says."""
 
 import random
+from collections import Counter
 
 from rich.markup import escape
 
 from . import interest as scoring
 from . import report
 from .absorb import CONDITIONS, absorb
+from .card import card
 from .fade import AFTER, ALONE, fade
 from .llm import LLM
 from .mix import mix
@@ -161,10 +163,46 @@ def faded(meta: dict, llm: LLM, run: RunLog, console, embed, verbose: bool) -> N
             console.print(f"Replies that did not split into two parts: {unsplit}")
 
 
+def carded(meta: dict, llm: LLM, run: RunLog, console, embed, verbose: bool) -> None:
+    people = TownScenario.model_validate(meta["scenario"])
+    length = meta["length"]
+    counts = [[0, 0] for _ in range(length)]  # readings, matches
+    changes: Counter[str] = Counter()
+    try:
+        for reading in card(
+            people,
+            llm,
+            chains=meta["chains"],
+            length=length,
+            rng=random.Random(meta["seed"]),
+            news=meta["news"],
+            temperature=meta["temperature"],
+            card_temperature=meta["card_temperature"],
+            memory_words=meta["memory_words"],
+        ):
+            run.add_result(reading.model_dump_json())
+            count = counts[reading.position - 1]
+            count[0] += 1
+            count[1] += reading.has_news
+            changes[reading.change] += 1
+            console.print(f"\n[bold]Chain {reading.chain}, {escape(reading.holder)}[/]")
+            filled = " | ".join(str(v) or "-" for v in reading.filled.model_dump().values())
+            console.print(f"[dim]card: {escape(filled)}[/]")
+            console.print(f"[dim]change: {escape(reading.change)}[/]")
+            console.print(escape(reading.text))
+    finally:
+        console.print("\nReadings that still match the news (a rough word match):")
+        for position, person in enumerate(people.people[:length]):
+            total, kept = counts[position]
+            console.print(f"{position + 1:2}. {escape(person.name):8}  {kept:2} of {total:2}")
+        console.print("Changes: " + (", ".join(f"{k} {n}" for k, n in sorted(changes.items())) or "none"))
+
+
 EXPERIMENTS = {
     "run": simulated,
     "mix": mixed,
     "town": townsfolk,
     "absorb": absorbed,
     "fade": faded,
+    "card": carded,
 }

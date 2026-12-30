@@ -12,8 +12,16 @@ THINK_BLOCK = re.compile(r"<think>.*?(</think>|$)", re.DOTALL)
 LABEL = re.compile(r"^news\s*:\s*", re.IGNORECASE)
 
 
+# Room for a reply that has to fit a JSON schema; cut off, it would not parse.
+SCHEMA_MAX_TOKENS = 300
+
+
 class LLM(Protocol):
-    def complete(self, system: str, user: str, *, temperature: float) -> str: ...
+    def complete(
+        self, system: str, user: str, *, temperature: float, schema: dict | None = None
+    ) -> str:
+        """With `schema`, the reply is JSON that the server holds to that schema."""
+        ...
 
 
 def clean(text: str) -> str:
@@ -37,7 +45,16 @@ class OpenAICompatibleLLM:
         self.max_tokens = max_tokens
         self.calls = 0
 
-    def complete(self, system: str, user: str, *, temperature: float) -> str:
+    def complete(
+        self, system: str, user: str, *, temperature: float, schema: dict | None = None
+    ) -> str:
+        max_tokens, extra = self.max_tokens, {}
+        if schema is not None:
+            max_tokens = SCHEMA_MAX_TOKENS
+            extra["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {"name": "reply", "schema": schema},
+            }
         for _ in range(3):
             self.calls += 1
             response = self.client.chat.completions.create(
@@ -47,7 +64,8 @@ class OpenAICompatibleLLM:
                     {"role": "user", "content": user},
                 ],
                 temperature=temperature,
-                max_tokens=self.max_tokens,
+                max_tokens=max_tokens,
+                **extra,
                 seed=self.seed + self.calls,
                 # Turns off Qwen3's reasoning; ignored by other templates.
                 extra_body={"chat_template_kwargs": {"enable_thinking": False}},

@@ -147,8 +147,11 @@ stories towards plots.
 but drifts less, so it stays an option. After the first rumor the two seeds
 disagree.
 
-**Next:** not chosen. `docs/proposals/new-strategies.md` suggests a rumor card
-probe.
+**Next:** run `card`, the rumor card probe from
+`docs/proposals/new-strategies.md`, on both seeds and record the runs. The model
+fills a card of slots, the code levels, sharpens or assimilates one, and the
+model tells the card again. Read whether the cards match what was said, and
+whether the last retellings are still readable.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
@@ -203,6 +206,7 @@ docker compose run --rm cli run --length 5 -v   # short chain, show dialogue
 docker compose run --rm cli show                # replay latest run
 docker compose run --rm cli mix                 # probe: 10 listeners hear two events
 docker compose run --rm cli town [--tell N] [--firsthand N]  # news against what people know
+docker compose run --rm cli card                # probe: a rumor passed on as slots
 docker compose run --rm cli work                # carry on unfinished runs
 docker compose down                             # stop the model server
 pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
@@ -215,17 +219,18 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 
 | File in `src/rumor_mill/` | Role |
 | --- | --- |
-| `cli.py` | Typer commands `run`, `show`, `mix`, `town`, `absorb`, `fade`, `stakes`, `init`, `work` and `status` |
+| `cli.py` | Typer commands `run`, `show`, `mix`, `town`, `absorb`, `fade`, `card`, `stakes`, `init`, `work` and `status` |
 | `config.py` | `RUMOR_*` environment settings |
 | `scenario.py` | Load a scenario file |
 | `models.py` | `Scenario`, `Character`, `Version`, and the `mix` probe's models |
-| `prompts.py` | `tell`, `recall` and `mix` prompts |
+| `prompts.py` | `tell`, `recall`, `mix`, town and card prompts |
 | `simulation.py` | Hop loop; a listener's newest memory replaces the old |
 | `topology.py` | Speaker/listener pairs (only `chain` so far) |
 | `mix.py` | Probe: does one listener muddle two events? Saves to `runs/mix/` |
 | `town.py` | News read against each person's memory. Saves to `runs/town/` |
 | `absorb.py` | Probe: does the first rumor swallow the second? Saves to `runs/absorb/` |
 | `fade.py` | Probe: where in a chain is the second rumor lost? Saves to `runs/fade/` |
+| `card.py` | Probe: the second rumor as a card of slots, changed by code. Saves to `runs/card/` |
 | `interest.py` | `town --interest`: stake (embeddings) times ambiguity (model) sets reach |
 | `noise.py` | Word-dropping mishearing, Jaccard overlap metric |
 | `llm.py` | API client, output cleanup, retry on empty |
