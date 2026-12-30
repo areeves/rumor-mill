@@ -1,9 +1,12 @@
+import logging
 import re
 from typing import Protocol
 
 from openai import OpenAI
 
 from .config import Settings
+
+log = logging.getLogger(__name__)
 
 THINK_BLOCK = re.compile(r"<think>.*?(</think>|$)", re.DOTALL)
 LABEL = re.compile(r"^news\s*:\s*", re.IGNORECASE)
@@ -52,4 +55,5 @@ class OpenAICompatibleLLM:
             text = clean(response.choices[0].message.content or "")
             if text:
                 return text
+            log.warning("empty reply, finish_reason %s", response.choices[0].finish_reason)
         raise RuntimeError("model returned an empty reply three times")

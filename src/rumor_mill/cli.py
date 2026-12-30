@@ -1,26 +1,19 @@
 import random
+import time
 from pathlib import Path
 
 import typer
-from openai import OpenAIError
 from rich.console import Console
 from rich.markup import escape
 
 from . import interest as scoring
-from . import prompts, report
-from .absorb import CONDITIONS, NEWS, OLD
-from .absorb import absorb as absorb_samples
+from . import prompts, report, worker
+from .absorb import NEWS, OLD
 from .config import Settings
-from .fade import AFTER, ALONE
 from .fade import NEWS as FADE_NEWS
-from .fade import fade as fade_chains
-from .llm import OpenAICompatibleLLM
-from .mix import mix as mix_stories
 from .scenario import load_mix_scenario, load_scenario, load_town_scenario
-from .simulation import simulate
 from .store import RunLog
-from .topology import chain
-from .town import CUT_WORDS, Interest, spread
+from .town import CUT_WORDS
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Watch a rumor mutate as it spreads.")
 console = Console()
@@ -30,6 +23,7 @@ RUNS = typer.Option(Path("runs"), help="Where run logs are kept.")
 
 @app.command()
 def run(
+    ctx: typer.Context,
     scenario: Path = typer.Option(Path("scenarios/missing_pie.yaml"), help="Scenario file."),
     length: int = typer.Option(None, min=2, help="Use only the first N characters."),
     mishear: float = typer.Option(0.15, min=0, max=1, help="Chance each word is lost."),
@@ -46,48 +40,20 @@ def run(
     if length:
         town.characters = town.characters[:length]
     seed = random.randrange(2**31) if seed is None else seed
-    settings = Settings()
-    llm = OpenAICompatibleLLM(settings, seed=seed)
-    log = RunLog.create(
-        runs,
-        {
-            "scenario": town.model_dump(),
-            "model": settings.llm_model,
-            "seed": seed,
-            "prompt_version": prompts.VERSION,
-            "mishear": mishear,
-            "temperature": temperature,
-            "memory_words": memory_words,
-        },
-    )
-    console.print(f"[dim]{town.title} | {settings.llm_model} | seed {seed}[/]")
-
-    versions = []
-    try:
-        for version in simulate(
-            town,
-            llm,
-            chain(town.characters),
-            rng=random.Random(seed),
-            mishear_rate=mishear,
-            tell_temperature=temperature,
-            memory_words=memory_words,
-        ):
-            log.append(version)
-            versions.append(version)
-            report.show_version(console, version, verbose=verbose)
-    except (OpenAIError, RuntimeError) as error:
-        console.print(f"[red]Model call failed:[/] {error}")
-        console.print(f"Partial run saved in {log.path}")
-        raise typer.Exit(1)
-
-    console.print()
-    report.show_summary(console, versions)
-    console.print(f"[dim]{llm.calls} model calls. Saved in {log.path}[/]")
-
+    meta = {
+        "scenario": town.model_dump(),
+        "model": Settings().llm_model,
+        "seed": seed,
+        "prompt_version": prompts.VERSION,
+        "mishear": mishear,
+        "temperature": temperature,
+        "memory_words": memory_words,
+    }
+    _launch(ctx, "run", runs, meta, verbose=verbose)
 
 @app.command()
 def mix(
+    ctx: typer.Context,
     scenario: Path = typer.Option(Path("scenarios/two_events.yaml"), help="Scenario file."),
     samples: int = typer.Option(10, min=1, help="Number of listeners."),
     temperature: float = typer.Option(0.7, min=0, help="Temperature for remembering."),
@@ -97,38 +63,20 @@ def mix(
     """Show listeners two events and see whether their memories muddle them."""
     stories = load_mix_scenario(scenario)
     seed = random.randrange(2**31) if seed is None else seed
-    settings = Settings()
-    llm = OpenAICompatibleLLM(settings, seed=seed)
-    log = RunLog.create(
-        runs,
-        {
-            "scenario": stories.model_dump(),
-            "model": settings.llm_model,
-            "seed": seed,
-            "mix_version": prompts.MIX_VERSION,
-            "temperature": temperature,
-            "memory_words": prompts.MEMORY_WORDS,
-        },
-    )
-    console.print(f"[dim]{stories.title} | {settings.llm_model} | seed {seed}[/]")
-    try:
-        for sample in mix_stories(stories, llm, samples=samples, temperature=temperature):
-            with (log.path / "samples.jsonl").open("a", encoding="utf-8") as f:
-                f.write(sample.model_dump_json() + "\n")
-            console.print(
-                f"\n[bold]{sample.id}.[/] [dim]words kept from each event: "
-                f"{sample.kept[0]} and {sample.kept[1]}[/]"
-            )
-            console.print(escape(sample.text))
-    except (OpenAIError, RuntimeError) as error:
-        console.print(f"[red]Model call failed:[/] {error}")
-        console.print(f"Partial run saved in {log.path}")
-        raise typer.Exit(1)
-    console.print(f"\n[dim]{llm.calls} model calls. Saved in {log.path}[/]")
-
+    meta = {
+        "scenario": stories.model_dump(),
+        "model": Settings().llm_model,
+        "seed": seed,
+        "mix_version": prompts.MIX_VERSION,
+        "temperature": temperature,
+        "memory_words": prompts.MEMORY_WORDS,
+        "samples": samples,
+    }
+    _launch(ctx, "mix", runs, meta)
 
 @app.command()
 def town(
+    ctx: typer.Context,
     scenario: Path = typer.Option(Path("scenarios/town.yaml"), help="Scenario file."),
     pass_on: bool = typer.Option(
         False, "--chain", help="Pass each reading on, not the original rumor."
@@ -170,10 +118,8 @@ def town(
         raise typer.BadParameter("--firsthand is more than the number of people")
     seed = random.randrange(2**31) if seed is None else seed
     settings = Settings()
-    llm = OpenAICompatibleLLM(settings, seed=seed)
-    listening, scores_meta = None, {}
+    scores_meta = {}
     if interest:
-        listening = Interest(_embedder(settings), quiet_below, loud_above)
         scores_meta = {
             "interest": {
                 "embed_model": settings.embed_model,
@@ -184,61 +130,24 @@ def town(
                 "loud_above": loud_above,
             }
         }
-    log = RunLog.create(
-        runs,
-        {
-            **scores_meta,
-            "scenario": people.model_dump(),
-            "model": settings.llm_model,
-            "seed": seed,
-            "town_version": prompts.TOWN_VERSION,
-            "temperature": temperature,
-            "tell": tell,
-            "firsthand": firsthand,
-            "background": background,
-            "memory_words": prompts.MEMORY_WORDS,
-            "cut_words": CUT_WORDS,
-        },
-    )
-    console.print(f"[dim]{people.title} | {settings.llm_model} | seed {seed}[/]")
-    rumor = 0
-    reached: dict[int, set[str]] = {}
-    try:
-        for reading in spread(
-            people,
-            llm,
-            tell=tell,
-            firsthand=firsthand,
-            interest=listening,
-            background=background,
-            temperature=temperature,
-        ):
-            with (log.path / "readings.jsonl").open("a", encoding="utf-8") as f:
-                f.write(reading.model_dump_json() + "\n")
-            if reading.rumor != rumor:
-                rumor = reading.rumor
-                console.print(f"\n[bold]Rumor {rumor}:[/] {escape(people.rumors[rumor - 1])}")
-            source = f" [dim](from {escape(reading.source)})[/]" if reading.source else ""
-            console.print(f"[bold]{escape(reading.holder)}[/]{source}: {escape(reading.text)}")
-            reached.setdefault(reading.rumor, set()).add(reading.holder)
-            if reading.tells is not None:
-                console.print(
-                    f"  [dim]stake rank {reading.stake_rank:.2f}, "
-                    f"{(reading.agreement or 'one version').lower()}, tells {reading.tells}[/]"
-                )
-    except (OpenAIError, RuntimeError) as error:
-        console.print(f"[red]Model call failed:[/] {error}")
-        console.print(f"Partial run saved in {log.path}")
-        raise typer.Exit(1)
-    if interest:
-        console.print()
-        for number, names in reached.items():
-            console.print(f"Rumor {number} reached {len(names)} of {len(people.people)} people.")
-    console.print(f"\n[dim]{llm.calls} model calls. Saved in {log.path}[/]")
-
+    meta = {
+        **scores_meta,
+        "scenario": people.model_dump(),
+        "model": settings.llm_model,
+        "seed": seed,
+        "town_version": prompts.TOWN_VERSION,
+        "temperature": temperature,
+        "tell": tell,
+        "firsthand": firsthand,
+        "background": background,
+        "memory_words": prompts.MEMORY_WORDS,
+        "cut_words": CUT_WORDS,
+    }
+    _launch(ctx, "town", runs, meta)
 
 @app.command()
 def absorb(
+    ctx: typer.Context,
     scenario: Path = typer.Option(Path("scenarios/town.yaml"), help="Scenario file."),
     person: str = typer.Option(None, help="Who listens. The first person if omitted."),
     samples: int = typer.Option(20, min=1, help="Readings per condition."),
@@ -257,61 +166,24 @@ def absorb(
     if person not in found:
         raise typer.BadParameter(f"no one called {person}; choose from {', '.join(found)}")
     seed = random.randrange(2**31) if seed is None else seed
-    settings = Settings()
-    llm = OpenAICompatibleLLM(settings, seed=seed)
-    log = RunLog.create(
-        runs,
-        {
-            "scenario": people.model_dump(),
-            "person": person,
-            "model": settings.llm_model,
-            "seed": seed,
-            "town_version": prompts.TOWN_VERSION,
-            "temperature": temperature,
-            "samples": samples,
-            "news": news,
-            "old": old,
-            "memory_words": prompts.MEMORY_WORDS,
-            "cut_words": CUT_WORDS,
-        },
-    )
-    console.print(f"[dim]{person} | {settings.llm_model} | seed {seed}[/]")
-    counts = {condition: [0, 0, 0] for condition in CONDITIONS}  # readings, news, old
-    failed = False
-    try:
-        for result in absorb_samples(
-            people,
-            found[person],
-            llm,
-            samples=samples,
-            news=news,
-            old=old,
-            temperature=temperature,
-        ):
-            with (log.path / "samples.jsonl").open("a", encoding="utf-8") as f:
-                f.write(result.model_dump_json() + "\n")
-            count = counts[result.condition]
-            count[0] += 1
-            count[1] += result.has_news
-            count[2] += result.has_old
-            mark = "news kept" if result.has_news else "news lost"
-            console.print(f"\n[bold]{result.sample}. {result.condition}[/] [dim]{mark}[/]")
-            console.print(escape(result.text))
-    except (OpenAIError, RuntimeError) as error:
-        console.print(f"[red]Model call failed:[/] {error}")
-        failed = True
-    console.print()
-    for condition, (total, kept, came_in) in counts.items():
-        console.print(
-            f"{condition:18} news kept {kept:2} of {total:2}, first rumor in {came_in:2} of {total:2}"
-        )
-    console.print(f"\n[dim]{llm.calls} model calls. Saved in {log.path}[/]")
-    if failed:
-        raise typer.Exit(1)
-
+    meta = {
+        "scenario": people.model_dump(),
+        "person": person,
+        "model": Settings().llm_model,
+        "seed": seed,
+        "town_version": prompts.TOWN_VERSION,
+        "temperature": temperature,
+        "samples": samples,
+        "news": news,
+        "old": old,
+        "memory_words": prompts.MEMORY_WORDS,
+        "cut_words": CUT_WORDS,
+    }
+    _launch(ctx, "absorb", runs, meta)
 
 @app.command()
 def fade(
+    ctx: typer.Context,
     scenario: Path = typer.Option(Path("scenarios/town.yaml"), help="Scenario file."),
     chains: int = typer.Option(10, min=1, help="Chains per condition."),
     length: int = typer.Option(8, min=2, help="People in each chain."),
@@ -341,89 +213,144 @@ def fade(
         raise typer.BadParameter("--one-fact does not combine with --separate or --reasons-only")
     seed = random.randrange(2**31) if seed is None else seed
     settings = Settings()
-    llm = OpenAICompatibleLLM(settings, seed=seed)
-    closest = scoring.Stakes(_embedder(settings)) if one_fact else None
-    log = RunLog.create(
-        runs,
-        {
-            "scenario": people.model_dump(),
-            "model": settings.llm_model,
-            "seed": seed,
-            "town_version": prompts.TOWN_VERSION,
-            "temperature": temperature,
-            "chains": chains,
-            "length": length,
-            "news": news,
-            "memory_words": prompts.MEMORY_WORDS,
-            "cut_words": CUT_WORDS,
-            "separate": separate,
-            **(
-                {"separate_version": prompts.SEPARATE_VERSION, "part_words": prompts.PART_WORDS}
-                if separate
-                else {}
-            ),
-            "reasons_only": reasons_only,
-            **({"reason_version": prompts.REASON_VERSION} if reasons_only else {}),
-            "one_fact": one_fact,
-            **(
-                {"one_fact_version": prompts.ONE_FACT_VERSION, "embed_model": settings.embed_model}
-                if one_fact
-                else {}
-            ),
-        },
-    )
-    console.print(f"[dim]{people.title} | {settings.llm_model} | seed {seed}[/]")
-    unsplit = 0
-    # For each condition and position: readings of the second rumor, and matches.
-    counts = {condition: [[0, 0] for _ in range(length)] for condition in (AFTER, ALONE)}
+    meta = {
+        "scenario": people.model_dump(),
+        "model": settings.llm_model,
+        "seed": seed,
+        "town_version": prompts.TOWN_VERSION,
+        "temperature": temperature,
+        "chains": chains,
+        "length": length,
+        "news": news,
+        "memory_words": prompts.MEMORY_WORDS,
+        "cut_words": CUT_WORDS,
+        "separate": separate,
+        **(
+            {"separate_version": prompts.SEPARATE_VERSION, "part_words": prompts.PART_WORDS}
+            if separate
+            else {}
+        ),
+        "reasons_only": reasons_only,
+        **({"reason_version": prompts.REASON_VERSION} if reasons_only else {}),
+        "one_fact": one_fact,
+        **(
+            {"one_fact_version": prompts.ONE_FACT_VERSION, "embed_model": settings.embed_model}
+            if one_fact
+            else {}
+        ),
+    }
+    _launch(ctx, "fade", runs, meta)
+
+init_app = typer.Typer(
+    no_args_is_help=True,
+    help="Create a run for `work` to do later. Takes the same options; calls no model.",
+)
+app.add_typer(init_app, name="init")
+for command in (run, mix, town, absorb, fade):
+    init_app.command()(command)
+
+
+def _launch(ctx: typer.Context, kind: str, runs: Path, meta: dict, verbose: bool = False) -> None:
+    """Create the run, then do it now unless the command was given under `init`."""
+    created = RunLog.create(runs, {"kind": kind, **meta})
+    if ctx.parent and ctx.parent.info_name == "init":
+        typer.echo(created.path.name)  # only the ID, so that a script can keep it
+        return
+    try:
+        outcome = worker.attempt(created, console, _load_embedder, verbose=verbose)
+    except worker.Stopped:
+        outcome = None
+    if outcome != worker.DONE:
+        console.print(f"Carry on with: work {created.path.name}")
+        raise typer.Exit(1)
+
+
+@app.command()
+def work(
+    ids: list[str] = typer.Argument(None, help="Runs to do; every unfinished one if omitted."),
+    watch: bool = typer.Option(False, "--watch", help="Stay running and pick up new runs."),
+    retry_failed: bool = typer.Option(False, "--retry-failed", help="Try failed runs again."),
+    runs: Path = RUNS,
+) -> None:
+    """Start or carry on unfinished runs, one at a time."""
+    if retry_failed:
+        for found in RunLog.all(runs):
+            if found.status()["state"] == "failed" and (not ids or found.path.name in ids):
+                found.save_status(state="stopped", failures=0)
+    unknown = set(ids or []) - {found.path.name for found in RunLog.all(runs)}
+    if unknown:
+        raise typer.BadParameter(f"no run called {', '.join(sorted(unknown))}")
+    tried: set[str] = set()  # one go each, until there is nothing else to do
+    other_model: set[str] = set()
     failed = False
     try:
-        for reading in fade_chains(
-            people,
-            llm,
-            chains=chains,
-            length=length,
-            news=news,
-            temperature=temperature,
-            separate=separate,
-            reasons_only=reasons_only,
-            one_fact=closest,
-        ):
-            unsplit += separate and not reading.why
-            with (log.path / "readings.jsonl").open("a", encoding="utf-8") as f:
-                f.write(reading.model_dump_json() + "\n")
-            if reading.rumor == 2:
-                count = counts[reading.condition][reading.position - 1]
-                count[0] += 1
-                count[1] += reading.has_news
-            console.print(
-                f"\n[bold]Chain {reading.chain}, {reading.condition}, rumor {reading.rumor}, "
-                f"{escape(reading.holder)}[/]"
-            )
-            console.print(escape(reading.text))
-    except (OpenAIError, RuntimeError) as error:
-        console.print(f"[red]Model call failed:[/] {error}")
-        failed = True
-    console.print("\nReadings that still match the news (a rough word match):")
-    for position, person in enumerate(people.people[:length]):
-        line = f"{position + 1:2}. {escape(person.name):8}"
-        for condition, found in counts.items():
-            total, kept = found[position]
-            line += f"  {condition} {kept:2} of {total:2}"
-        console.print(line)
-    if separate:
-        console.print(f"Replies that did not split into two parts: {unsplit}")
-    console.print(f"\n[dim]{llm.calls} model calls. Saved in {log.path}[/]")
+        with worker.stop_signals():  # also while waiting
+            while True:
+                outcome = _work_once(runs, ids, tried, other_model)
+                failed = failed or outcome == worker.FAILED
+                if outcome is None:
+                    if not watch:
+                        break
+                    time.sleep(30)
+                    tried.clear()
+                elif outcome == worker.UNAVAILABLE:
+                    if not watch:
+                        raise typer.Exit(1)
+                    time.sleep(30)
+    except worker.Stopped as stopped:
+        console.print(f"Stopped by {stopped}.")
+        raise typer.Exit(130)
     if failed:
         raise typer.Exit(1)
+
+
+def _work_once(
+    runs: Path, ids: list[str] | None, tried: set[str], other_model: set[str]
+) -> str | None:
+    """Do the oldest run that needs doing. None if there is none."""
+    model = Settings().llm_model
+    for found in RunLog.all(runs):
+        name = found.path.name
+        if (ids and name not in ids) or name in tried:
+            continue
+        if found.status()["state"] in ("done", "failed"):
+            continue
+        if found.meta()["model"] != model:
+            if name not in other_model:
+                console.print(f"Skipping {name}: it needs {found.meta()['model']}, not {model}.")
+                other_model.add(name)
+            continue
+        outcome = worker.attempt(found, console, _load_embedder)
+        if outcome != worker.UNAVAILABLE:
+            tried.add(name)
+        return outcome
+    return None
+
+
+@app.command()
+def status(runs: Path = RUNS) -> None:
+    """List runs and how far each has got."""
+    for found in RunLog.all(runs):
+        state, meta = found.status(), found.meta()
+        error = f"  {state['error']}" if state.get("error") else ""
+        console.print(
+            escape(
+                f"{found.path.name}  {meta['kind']:6} seed {meta['seed']:<10} "
+                f"{state['state']:8} {state['calls']:4} calls{error}"
+            ),
+            soft_wrap=True,
+        )
+
+
+def _load_embedder() -> scoring.Embed:
+    return _embedder(Settings())
 
 
 def _embedder(settings: Settings) -> scoring.Embed:
     try:
         return scoring.local_embedder(settings.embed_model, settings.embed_cache)
     except (OSError, ValueError) as error:
-        console.print(f"[red]Could not load the embedding model:[/] {escape(str(error))}")
-        raise typer.Exit(1)
+        raise RuntimeError(f"Could not load the embedding model: {error}") from error
 
 
 @app.command()
@@ -432,7 +359,11 @@ def stakes(
 ) -> None:
     """Show how much each person has at stake in each rumor. Needs no model server."""
     people = load_town_scenario(scenario)
-    measure = scoring.Stakes(_embedder(Settings()))
+    try:
+        measure = scoring.Stakes(_embedder(Settings()))
+    except RuntimeError as error:
+        console.print(f"[red]{escape(str(error))}[/]")
+        raise typer.Exit(1)
     for rumor in people.rumors:
         found = {p.name: measure.stake([rumor], p.knows) for p in people.people}
         console.print(f"\n[bold]{escape(rumor)}[/]")

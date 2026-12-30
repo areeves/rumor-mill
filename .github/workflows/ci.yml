@@ -35,6 +35,7 @@ jobs:
       - name: Validate Compose files
         run: |
           docker compose config --quiet
+          docker compose --profile worker config --quiet
           docker compose -f compose.yaml -f compose.gpu.yaml config --quiet
       - name: Build the CLI image
         run: docker compose build cli

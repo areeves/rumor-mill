@@ -203,6 +203,7 @@ docker compose run --rm cli run --length 5 -v   # short chain, show dialogue
 docker compose run --rm cli show                # replay latest run
 docker compose run --rm cli mix                 # probe: 10 listeners hear two events
 docker compose run --rm cli town [--tell N] [--firsthand N]  # news against what people know
+docker compose run --rm cli work                # carry on unfinished runs
 docker compose down                             # stop the model server
 pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 ```
@@ -214,7 +215,7 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 
 | File in `src/rumor_mill/` | Role |
 | --- | --- |
-| `cli.py` | Typer commands `run`, `show`, `mix`, `town`, `absorb`, `fade` and `stakes` |
+| `cli.py` | Typer commands `run`, `show`, `mix`, `town`, `absorb`, `fade`, `stakes`, `init`, `work` and `status` |
 | `config.py` | `RUMOR_*` environment settings |
 | `scenario.py` | Load a scenario file |
 | `models.py` | `Scenario`, `Character`, `Version`, and the `mix` probe's models |
@@ -228,7 +229,10 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 | `interest.py` | `town --interest`: stake (embeddings) times ambiguity (model) sets reach |
 | `noise.py` | Word-dropping mishearing, Jaccard overlap metric |
 | `llm.py` | API client, output cleanup, retry on empty |
-| `store.py` | `runs/<timestamp>/meta.json` and `versions.jsonl` |
+| `store.py` | A run's folder: `meta.json`, `calls.jsonl`, `status.json`, `run.log`, results |
+| `replay.py` | Answer logged calls again, so that a run resumes |
+| `experiments.py` | Do each kind of run from its `meta.json` |
+| `worker.py` | One logged attempt at a run; stop signals and failures |
 | `report.py` | Rich terminal output |
 
 `Version.parent_id` already forms a family tree, ready for branching
@@ -249,6 +253,8 @@ topologies. `Version.similarity` compares with the original event.
 
 ## Gotchas
 
+- A run resumes only with the code it started with where prompts are concerned;
+  finish queued runs before changing them.
 - The same seed gives different text on different machines, so compare runs from
   the same one.
 - Only `./runs` and `./scenarios` are mounted into `cli`. To replay a recorded
