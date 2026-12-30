@@ -1,7 +1,8 @@
 """Does a rumor kept in slots distort in a way worth reading?
 
 The model only sorts what was heard into a card and puts a card back into words.
-The code makes the distortion: one change to one card per person, named after
+How bad it is stays with the code, carried from card to card: left to the model,
+it was rated afresh each time and any sharpening was lost. The code makes the distortion: one change to one card per person, named after
 what Allport and Postman saw happen to rumors.
 
 - level: a detail drops out
@@ -9,11 +10,10 @@ what Allport and Postman saw happen to rumors.
 - assimilate: something the listener knows becomes the reason
 """
 
+import json
 import random
 import re
 from collections.abc import Iterator
-
-from pydantic import ValidationError
 
 from . import prompts
 from .fade import NEWS
@@ -24,6 +24,9 @@ from .town import CUT_WORDS
 
 # Filling in a card is meant to be faithful, so it is kept cool.
 CARD_TEMPERATURE = 0.2
+
+# How bad every chain starts out. Only sharpening raises it.
+START_HOW_BAD = 1
 
 # The slots that may drop out. Who did what never does.
 LEVELLED = ("to_whom", "where", "why")
@@ -44,19 +47,18 @@ SCHEMA = {
         "to_whom": {"type": "string", "maxLength": 80},
         "where": {"type": "string", "maxLength": 80},
         "why": {"type": "string", "maxLength": 160},
-        "how_bad": {"type": "integer", "enum": [1, 2, 3, 4, 5]},
     },
-    "required": ["who", "did_what", "to_whom", "where", "why", "how_bad"],
+    "required": ["who", "did_what", "to_whom", "where", "why"],
     "additionalProperties": False,
 }
 
 
-def fill(llm: LLM, heard: str, *, temperature: float) -> Card:
+def fill(llm: LLM, heard: str, how_bad: int, *, temperature: float) -> Card:
     for _ in range(3):
         reply = llm.complete(*prompts.fill_card(heard), temperature=temperature, schema=SCHEMA)
         try:
-            return Card.model_validate_json(reply)
-        except ValidationError:
+            return Card.model_validate({**json.loads(reply), "how_bad": how_bad})
+        except (ValueError, TypeError):  # not JSON, not an object, or slots wrong
             continue
     raise RuntimeError(f"three replies were not a card; the last was: {reply}")
 
@@ -97,9 +99,9 @@ def card(
 ) -> Iterator[CardReading]:
     """Yield each person's turn in `chains` chains passing on the second rumor."""
     for chain in range(1, chains + 1):
-        heard = scenario.rumors[1]
+        heard, how_bad = scenario.rumors[1], START_HOW_BAD
         for position, person in enumerate(scenario.people[:length], start=1):
-            filled = fill(llm, heard, temperature=card_temperature)
+            filled = fill(llm, heard, how_bad, temperature=card_temperature)
             changed, change = distort(filled, person.knows, rng)
             slots = {
                 label: getattr(changed, slot)
@@ -123,4 +125,4 @@ def card(
                 text=text,
                 has_news=bool(re.search(news, text, re.IGNORECASE)),
             )
-            heard = text
+            heard, how_bad = text, changed.how_bad

@@ -188,7 +188,9 @@ def carded(meta: dict, llm: LLM, run: RunLog, console, embed, verbose: bool) -> 
             console.print(f"\n[bold]Chain {reading.chain}, {escape(reading.holder)}[/]")
             filled = " | ".join(str(v) or "-" for v in reading.filled.model_dump().values())
             console.print(f"[dim]card: {escape(filled)}[/]")
-            console.print(f"[dim]change: {escape(reading.change)}[/]")
+            console.print(
+                f"[dim]change: {escape(reading.change)}, how bad now {reading.card.how_bad}[/]"
+            )
             console.print(escape(reading.text))
     finally:
         console.print("\nReadings that still match the news (a rough word match):")

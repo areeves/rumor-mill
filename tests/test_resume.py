@@ -42,7 +42,6 @@ class Model:
                     "to_whom": "",
                     "where": "the bakery",
                     "why": "",
-                    "how_bad": 2,
                 }
             )
         return f"The shop stayed shut, take {self.seed + self.calls}."

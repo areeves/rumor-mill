@@ -161,7 +161,7 @@ def interpret_reason(
 
 
 # Bump when the wording of `fill_card` or `tell_card` changes.
-CARD_VERSION = 1
+CARD_VERSION = 2
 
 
 def fill_card(heard: str) -> tuple[str, str]:
@@ -173,7 +173,6 @@ def fill_card(heard: str) -> tuple[str, str]:
         "to_whom: who or what it was done to\n"
         "where: the place\n"
         "why: the reason given for it\n"
-        "how_bad: from 1, nothing much, to 5, very serious\n"
         "Reply with the card as JSON."
     )
     user = f'Gossip: "{heard}"'
@@ -182,11 +181,11 @@ def fill_card(heard: str) -> tuple[str, str]:
 
 # How `how_bad` is put to the teller, so that the number itself is never said.
 TONES = {
-    1: "You think it hardly matters.",
-    2: "You think it is a little odd.",
-    3: "You think it is worth talking about.",
-    4: "You think it is worrying.",
-    5: "You think it is very serious.",
+    1: "Tell it plainly, as a small matter.",
+    2: "Tell it as something odd, and let your words show that it is odd.",
+    3: "Tell it as real news that something is going on.",
+    4: "Tell it as alarming, with strong words for what happened.",
+    5: "Tell it as a scandal, with the strongest words you have for what happened.",
 }
 
 

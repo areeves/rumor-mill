@@ -6,6 +6,7 @@ import pytest
 from rumor_mill.card import card, distort, fill
 from rumor_mill.llm import OpenAICompatibleLLM
 from rumor_mill.models import Card, Person, TownScenario
+from rumor_mill.prompts import TONES
 
 BLANK = {"who": "Marta", "did_what": "kept her shop shut", "to_whom": "", "where": "", "why": ""}
 TOWN = TownScenario(
@@ -24,7 +25,7 @@ class Scripted:
         self.asked.append((system, user, temperature, schema))
         if schema is None:
             return f"Telling {len(self.asked)}: Marta kept her shop shut."
-        return self.cards.pop(0) if self.cards else json.dumps({**BLANK, "how_bad": 2})
+        return self.cards.pop(0) if self.cards else json.dumps(BLANK)
 
 
 def test_each_person_hears_only_what_the_last_one_said():
@@ -52,11 +53,23 @@ def test_a_card_with_nothing_to_change_is_left_alone():
 
 
 def test_a_reply_that_is_not_a_card_is_asked_for_again():
-    llm = Scripted("not json", json.dumps({**BLANK, "how_bad": 9}))
-    assert fill(llm, "news", temperature=0.2).how_bad == 2
+    llm = Scripted("not json", "[1]")
+    assert fill(llm, "news", 3, temperature=0.2).how_bad == 3
     assert len(llm.asked) == 3
     with pytest.raises(RuntimeError, match="not a card"):
-        fill(Scripted("a", "b", "c"), "news", temperature=0.2)
+        fill(Scripted("a", "b", "c"), "news", 1, temperature=0.2)
+
+
+def test_how_bad_is_carried_down_a_chain_by_the_code():
+    llm = Scripted()
+    readings = list(card(TOWN, llm, chains=4, length=3, rng=random.Random(3)))
+    for before, after in zip(readings, readings[1:]):
+        if after.position > 1:
+            assert after.filled.how_bad == before.card.how_bad
+    assert all(r.filled.how_bad == 1 for r in readings if r.position == 1)
+    assert max(r.card.how_bad for r in readings) > 1
+    tellers = [system for system, _, _, schema in llm.asked if schema is None]
+    assert all(TONES[r.card.how_bad] in system for r, system in zip(readings, tellers))
 
 
 def test_the_schema_is_sent_as_a_response_format(monkeypatch):

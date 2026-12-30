@@ -797,3 +797,35 @@ had it at the eighth person (run 048).
 traced. So far the stories are tamer than plain `fade`, with one idea at a time.
 
 Runs: [056](runs/056-card/), [057](runs/057-card-seed-2/).
+
+## The code keeps how bad
+
+`card` version 2: the model no longer rates `how_bad`. The code starts each
+chain at 1, carries it from card to card, and only sharpen raises it. The tone
+given to the teller also asks for it to show in the words. Same seeds as runs
+056 and 057 (runs 058 and 059). No retries or errors.
+
+Kept news is judged as before (shut, not opened, or away from the shop), by
+reading the readings.
+
+| | Version 1 (056, 057) | Version 2 (058, 059) |
+|---|---|---|
+| Readings with the shop shut, of 160 | 154 | 158 |
+| Chains shut at the eighth person, of 20 | 19 | 19 |
+| Retellings repeating what was heard exactly | 21 | 7 |
+
+- **Rumors now escalate.** "Did not open" becomes "slammed her shop shut", then
+  "fled the town in sheer terror"; elsewhere she barricades the shop to starve
+  the town. The next card takes the strong verb as what she did, so it stays.
+- **It shows at 4 and 5.** 33 of 44 such readings have a "!", and
+  none of the 116 rated 1 to 3.
+- **Tone words rarely leak.** "Scandal" or "scandalous" appears twice and
+  "alarming" never.
+- **A chain with no sharpen stays flat**, as intended (run 059, chain 3).
+- **Assimilate still replaces the reason**, so a chain carries one cause at a time.
+- **First-person facts still leak**, in about 8 of 160 readings.
+
+**Verdict:** a clear gain, and worth keeping. The clearest rumors so far that
+grow as they travel. Two seeds, judged by one reader who knew which was which.
+
+Runs: [058](runs/058-card-v2/), [059](runs/059-card-v2-seed-2/).

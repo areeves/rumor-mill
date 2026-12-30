@@ -96,6 +96,8 @@ did not change copying (runs 019-021).
 | 055 | town 1 | As 054, seed 2: alone it lasts; after rumor 1 it is mostly lost at once |
 | 056 | town 1 | Qwen3.5, card: the closure lasts in every chain; short, readable, little drift |
 | 057 | town 1 | As 056, seed 2: nine of ten; sharpen is lost at each hop |
+| 058 | town 1 | Qwen3.5, card version 2: the closure lasts and the story escalates |
+| 059 | town 1 | As 058, seed 2: the same; one chain has Marta vanish in scandal |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
@@ -152,9 +154,13 @@ disagree.
 `card` (runs 056 and 057) keeps the closure and reads well, but piles up little,
 and `sharpen` is lost because each person rates the card afresh.
 
-**Next:** let the code keep `how_bad`, carried from card to card instead of
-filled in by the model, and have the teller show it more plainly. Then sharpen
-can build down a chain. Compare on the same two seeds.
+`card` version 2 (runs 058 and 059) has the code keep `how_bad`: the closure
+lasts and the rumor escalates down a chain.
+
+**Next:** let `assimilate` add the listener's fact to the reason instead of
+replacing it, with the code capping how many reasons are kept, so that causes can
+pile up. First-person facts ("owes me money") also need the owner's name put on
+them.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
