@@ -94,6 +94,8 @@ did not change copying (runs 019-021).
 | 053 | town 1 | As 052, seed 2: the same |
 | 054 | town 1 | Qwen3.5, fade --one-fact, stopped early: the closure lasts better, less drift |
 | 055 | town 1 | As 054, seed 2: alone it lasts; after rumor 1 it is mostly lost at once |
+| 056 | town 1 | Qwen3.5, card: the closure lasts in every chain; short, readable, little drift |
+| 057 | town 1 | As 056, seed 2: nine of ten; sharpen is lost at each hop |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
@@ -147,11 +149,12 @@ stories towards plots.
 but drifts less, so it stays an option. After the first rumor the two seeds
 disagree.
 
-**Next:** run `card`, the rumor card probe from
-`docs/proposals/new-strategies.md`, on both seeds and record the runs. The model
-fills a card of slots, the code levels, sharpens or assimilates one, and the
-model tells the card again. Read whether the cards match what was said, and
-whether the last retellings are still readable.
+`card` (runs 056 and 057) keeps the closure and reads well, but piles up little,
+and `sharpen` is lost because each person rates the card afresh.
+
+**Next:** let the code keep `how_bad`, carried from card to card instead of
+filled in by the model, and have the teller show it more plainly. Then sharpen
+can build down a chain. Compare on the same two seeds.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
