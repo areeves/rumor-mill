@@ -157,10 +157,9 @@ and `sharpen` is lost because each person rates the card afresh.
 `card` version 2 (runs 058 and 059) has the code keep `how_bad`: the closure
 lasts and the rumor escalates down a chain.
 
-**Next:** let `assimilate` add the listener's fact to the reason instead of
-replacing it, with the code capping how many reasons are kept, so that causes can
-pile up. First-person facts ("owes me money") also need the owner's name put on
-them.
+**Next:** run `card` version 3, which puts the owner's name on their first-person
+facts, then let `assimilate` add to the reason instead of replacing it, with the
+code capping how many reasons are kept.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 

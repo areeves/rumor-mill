@@ -63,6 +63,26 @@ def fill(llm: LLM, heard: str, how_bad: int, *, temperature: float) -> Card:
     raise RuntimeError(f"three replies were not a card; the last was: {reply}")
 
 
+# The ways a fact speaks of its owner, with the longer ones first.
+FIRST_PERSON = (
+    (r"\bI am\b|\bI'm\b", "{name} is"),
+    (r"\bI have\b|\bI've\b", "{name} has"),
+    (r"\b(my|mine|My|Mine)\b", "{name}'s"),
+    (r"\b(I|me|myself|Me)\b", "{name}"),
+)
+
+
+def named(fact: str, name: str) -> str:
+    """Put the owner's name where their fact says I, me or my.
+
+    A fact passed on as it stands would leave "me" with nobody it means. A present
+    tense other than "am" or "have" would be left disagreeing with the name.
+    """
+    for pattern, replacement in FIRST_PERSON:
+        fact = re.sub(pattern, replacement.format(name=name), fact)
+    return fact
+
+
 def distort(card: Card, facts: list[str], rng: random.Random) -> tuple[Card, str]:
     """Make one change, chosen from those that would do something to this card."""
     filled = [slot for slot in LEVELLED if getattr(card, slot).strip()]
@@ -102,7 +122,7 @@ def card(
         heard, how_bad = scenario.rumors[1], START_HOW_BAD
         for position, person in enumerate(scenario.people[:length], start=1):
             filled = fill(llm, heard, how_bad, temperature=card_temperature)
-            changed, change = distort(filled, person.knows, rng)
+            changed, change = distort(filled, [named(f, person.name) for f in person.knows], rng)
             slots = {
                 label: getattr(changed, slot)
                 for slot, label in LABELS.items()

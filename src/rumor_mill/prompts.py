@@ -161,7 +161,7 @@ def interpret_reason(
 
 
 # Bump when the wording of `fill_card` or `tell_card` changes.
-CARD_VERSION = 2
+CARD_VERSION = 3
 
 
 def fill_card(heard: str) -> tuple[str, str]:
@@ -197,7 +197,8 @@ def tell_card(
         f"You are {name}, who lives in a small town, passing on gossip. {TONES[how_bad]} "
         "Turn these notes into the news as you would tell it, in one or two plain "
         f"sentences of no more than {max_words} words. Say who did what. Add nothing "
-        "that is not in the notes. Do not mention yourself or the notes."
+        "that is not in the notes. Call everyone by name, never I, me or you. Do not "
+        "mention the notes."
     )
     user = "\n".join(f"{label}: {value}" for label, value in slots.items())
     return system, user
