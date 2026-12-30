@@ -754,3 +754,46 @@ of drift, much as `--separate` did. It stays an option. Four chains per
 condition is a small sample.
 
 Runs: [054](runs/054-fade-one-fact/), [055](runs/055-fade-one-fact-seed-2/).
+
+## The rumor as a card
+
+`card`: the second rumor passed down ten chains of eight. The model sorts what
+it heard into slots, the code changes one slot, and the model tells the card
+again. Seeds 1588420454 and 664063523 (runs 056 and 057), Qwen3.5 4B, on the
+owner's machine. 160 calls and about 27 minutes each, with no retries or errors.
+
+A reading keeps the news if it says her shop is shut or not opened. Read by
+pattern, then by eye for the readings it did not match and for every chain's
+last one. Who knew which run was which was not hidden.
+
+| | Seed 1588420454 | Seed 664063523 |
+|---|---|---|
+| Readings with the shop shut, of 80 | 80 | 74 |
+| Chains shut at the eighth person, of 10 | 10 | 9 |
+| Changes: assimilate / level / sharpen | 33 / 17 / 30 | 33 / 15 / 32 |
+
+For comparison, one of ten chains of plain `fade` with the rumor alone still
+had it at the eighth person (run 048).
+
+- **The closure lasts and the endings are readable.** All twenty last retellings
+  are plain sentences about a person doing something. The probe never drops who
+  or did what, so much of the lasting is built in.
+- **Little piles up.** Assimilate replaces the reason, so a chain ends as the
+  closure plus the latest listener's fact, or the closure alone. Plain `fade`
+  drifts further and garbles more.
+- **The one chain that lost it** (run 057, chain 10) took a listener's fact
+  about the mayor's sausages as the reason; the next card made that the event.
+- **Sharpen does nothing that lasts.** The next person fills the card afresh and
+  rates it 1 in 145 of 160 cards, so the raised number is lost at once. The
+  tone rarely shows in the words: 19 of 62 sharpened readings repeat what was
+  heard exactly.
+- **Level works.** A blanked reason nearly always stays out of the retelling.
+- **Who and did what are mostly filled faithfully.** Where `who` changes, it
+  usually follows a garble or an assimilated fact already in what was heard.
+- **First-person facts leak.** "She owes me money for lard" is passed on as it
+  is, in about 10 of 160 readings, and `me` then has no owner.
+
+**Verdict:** the card gives control: the news survives and each change can be
+traced. So far the stories are tamer than plain `fade`, with one idea at a time.
+
+Runs: [056](runs/056-card/), [057](runs/057-card-seed-2/).

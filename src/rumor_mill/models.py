@@ -132,3 +132,32 @@ class Version(BaseModel):
     """What the listener wrote down, before `text` was cut to the word limit."""
     similarity: float = 1.0
     """Word overlap with the original event, 0 to 1."""
+
+
+class Card(BaseModel):
+    """A rumor sorted into slots. An empty slot is one that was not said."""
+
+    who: str
+    did_what: str
+    to_whom: str
+    where: str
+    why: str
+    how_bad: int = Field(ge=1, le=5)
+
+
+class CardReading(BaseModel):
+    """One person's turn in the `card` probe."""
+
+    chain: int
+    position: int
+    holder: str
+    heard: str
+    filled: Card
+    """The card as the model filled it in."""
+    change: str
+    """What the code then did to it."""
+    card: Card
+    """The card after the change, which is what was retold."""
+    recalled: str
+    text: str
+    has_news: bool

@@ -1,0 +1,81 @@
+import json
+import random
+
+import pytest
+
+from rumor_mill.card import card, distort, fill
+from rumor_mill.llm import OpenAICompatibleLLM
+from rumor_mill.models import Card, Person, TownScenario
+
+BLANK = {"who": "Marta", "did_what": "kept her shop shut", "to_whom": "", "where": "", "why": ""}
+TOWN = TownScenario(
+    title="t",
+    rumors=["The mayor carried a basket.", "Marta did not open her shop."],
+    people=[Person(name=n, knows=[f"{n} knows a thing."]) for n in ("Agnes", "Bert", "Clara")],
+)
+
+
+class Scripted:
+    def __init__(self, *cards):
+        self.cards = list(cards)
+        self.asked = []
+
+    def complete(self, system, user, *, temperature, schema=None):
+        self.asked.append((system, user, temperature, schema))
+        if schema is None:
+            return f"Telling {len(self.asked)}: Marta kept her shop shut."
+        return self.cards.pop(0) if self.cards else json.dumps({**BLANK, "how_bad": 2})
+
+
+def test_each_person_hears_only_what_the_last_one_said():
+    llm = Scripted()
+    readings = list(card(TOWN, llm, chains=2, length=3, rng=random.Random(1)))
+    assert [r.position for r in readings] == [1, 2, 3, 1, 2, 3]
+    assert [r.heard for r in readings[::3]] == [TOWN.rumors[1]] * 2
+    assert readings[1].heard == readings[0].text
+    assert all(r.has_news and r.change != "none" and r.card != r.filled for r in readings)
+
+
+def test_who_did_what_is_never_dropped():
+    start = Card(**{**BLANK, "where": "the bakery", "why": "a cold"}, how_bad=5)
+    seen = set()
+    for seed in range(100):
+        changed, change = distort(start, ["Marta keeps bees."], random.Random(seed))
+        seen.add(change)
+        assert (changed.who, changed.did_what) == (start.who, start.did_what)
+    assert seen == {"level where", "level why", "assimilate"}
+
+
+def test_a_card_with_nothing_to_change_is_left_alone():
+    start = Card(**BLANK, how_bad=5)
+    assert distort(start, [], random.Random(0)) == (start, "none")
+
+
+def test_a_reply_that_is_not_a_card_is_asked_for_again():
+    llm = Scripted("not json", json.dumps({**BLANK, "how_bad": 9}))
+    assert fill(llm, "news", temperature=0.2).how_bad == 2
+    assert len(llm.asked) == 3
+    with pytest.raises(RuntimeError, match="not a card"):
+        fill(Scripted("a", "b", "c"), "news", temperature=0.2)
+
+
+def test_the_schema_is_sent_as_a_response_format(monkeypatch):
+    sent = []
+
+    class Client:
+        def __init__(self, **_):
+            self.chat = self
+            self.completions = self
+
+        def create(self, **request):
+            sent.append(request)
+            message = type("M", (), {"content": "{}"})
+            return type("R", (), {"choices": [type("C", (), {"message": message})]})
+
+    monkeypatch.setattr("rumor_mill.llm.OpenAI", Client)
+    settings = type("S", (), dict(llm_base_url="", llm_api_key="", llm_timeout=1, llm_model="m"))
+    llm = OpenAICompatibleLLM(settings, seed=1)
+    llm.complete("s", "u", temperature=0.2, schema={"type": "object"})
+    llm.complete("s", "u", temperature=0.2)
+    assert sent[0]["response_format"]["json_schema"]["schema"] == {"type": "object"}
+    assert "response_format" not in sent[1] and sent[1]["max_tokens"] == 160

@@ -94,6 +94,8 @@ did not change copying (runs 019-021).
 | 053 | town 1 | As 052, seed 2: the same |
 | 054 | town 1 | Qwen3.5, fade --one-fact, stopped early: the closure lasts better, less drift |
 | 055 | town 1 | As 054, seed 2: alone it lasts; after rumor 1 it is mostly lost at once |
+| 056 | town 1 | Qwen3.5, card: the closure lasts in every chain; short, readable, little drift |
+| 057 | town 1 | As 056, seed 2: nine of ten; sharpen is lost at each hop |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
@@ -147,8 +149,12 @@ stories towards plots.
 but drifts less, so it stays an option. After the first rumor the two seeds
 disagree.
 
-**Next:** not chosen. `docs/proposals/new-strategies.md` suggests a rumor card
-probe.
+`card` (runs 056 and 057) keeps the closure and reads well, but piles up little,
+and `sharpen` is lost because each person rates the card afresh.
+
+**Next:** let the code keep `how_bad`, carried from card to card instead of
+filled in by the model, and have the teller show it more plainly. Then sharpen
+can build down a chain. Compare on the same two seeds.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
@@ -203,6 +209,7 @@ docker compose run --rm cli run --length 5 -v   # short chain, show dialogue
 docker compose run --rm cli show                # replay latest run
 docker compose run --rm cli mix                 # probe: 10 listeners hear two events
 docker compose run --rm cli town [--tell N] [--firsthand N]  # news against what people know
+docker compose run --rm cli card                # probe: a rumor passed on as slots
 docker compose run --rm cli work                # carry on unfinished runs
 docker compose down                             # stop the model server
 pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
@@ -215,17 +222,18 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 
 | File in `src/rumor_mill/` | Role |
 | --- | --- |
-| `cli.py` | Typer commands `run`, `show`, `mix`, `town`, `absorb`, `fade`, `stakes`, `init`, `work` and `status` |
+| `cli.py` | Typer commands `run`, `show`, `mix`, `town`, `absorb`, `fade`, `card`, `stakes`, `init`, `work` and `status` |
 | `config.py` | `RUMOR_*` environment settings |
 | `scenario.py` | Load a scenario file |
 | `models.py` | `Scenario`, `Character`, `Version`, and the `mix` probe's models |
-| `prompts.py` | `tell`, `recall` and `mix` prompts |
+| `prompts.py` | `tell`, `recall`, `mix`, town and card prompts |
 | `simulation.py` | Hop loop; a listener's newest memory replaces the old |
 | `topology.py` | Speaker/listener pairs (only `chain` so far) |
 | `mix.py` | Probe: does one listener muddle two events? Saves to `runs/mix/` |
 | `town.py` | News read against each person's memory. Saves to `runs/town/` |
 | `absorb.py` | Probe: does the first rumor swallow the second? Saves to `runs/absorb/` |
 | `fade.py` | Probe: where in a chain is the second rumor lost? Saves to `runs/fade/` |
+| `card.py` | Probe: the second rumor as a card of slots, changed by code. Saves to `runs/card/` |
 | `interest.py` | `town --interest`: stake (embeddings) times ambiguity (model) sets reach |
 | `noise.py` | Word-dropping mishearing, Jaccard overlap metric |
 | `llm.py` | API client, output cleanup, retry on empty |

@@ -26,6 +26,7 @@ RESULTS = {
     "town": "readings.jsonl",
     "absorb": "samples.jsonl",
     "fade": "readings.jsonl",
+    "card": "readings.jsonl",
 }
 
 

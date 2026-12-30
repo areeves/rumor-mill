@@ -158,3 +158,47 @@ def interpret_reason(
         "Do not mention yourself or that you heard it."
     )
     return system, user
+
+
+# Bump when the wording of `fill_card` or `tell_card` changes.
+CARD_VERSION = 1
+
+
+def fill_card(heard: str) -> tuple[str, str]:
+    system = (
+        "You sort a piece of town gossip into a card. Use only what the gossip says, "
+        "and leave a slot as an empty string if the gossip does not say it.\n"
+        "who: the person the gossip is about\n"
+        "did_what: what they did or did not do\n"
+        "to_whom: who or what it was done to\n"
+        "where: the place\n"
+        "why: the reason given for it\n"
+        "how_bad: from 1, nothing much, to 5, very serious\n"
+        "Reply with the card as JSON."
+    )
+    user = f'Gossip: "{heard}"'
+    return system, user
+
+
+# How `how_bad` is put to the teller, so that the number itself is never said.
+TONES = {
+    1: "You think it hardly matters.",
+    2: "You think it is a little odd.",
+    3: "You think it is worth talking about.",
+    4: "You think it is worrying.",
+    5: "You think it is very serious.",
+}
+
+
+def tell_card(
+    name: str, slots: dict[str, str], how_bad: int, max_words: int = MEMORY_WORDS
+) -> tuple[str, str]:
+    """`slots` are the card's filled slots, by label."""
+    system = (
+        f"You are {name}, who lives in a small town, passing on gossip. {TONES[how_bad]} "
+        "Turn these notes into the news as you would tell it, in one or two plain "
+        f"sentences of no more than {max_words} words. Say who did what. Add nothing "
+        "that is not in the notes. Do not mention yourself or the notes."
+    )
+    user = "\n".join(f"{label}: {value}" for label, value in slots.items())
+    return system, user

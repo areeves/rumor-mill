@@ -9,6 +9,7 @@ from rich.markup import escape
 from . import interest as scoring
 from . import prompts, report, worker
 from .absorb import NEWS, OLD
+from .card import CARD_TEMPERATURE
 from .config import Settings
 from .fade import NEWS as FADE_NEWS
 from .scenario import load_mix_scenario, load_scenario, load_town_scenario
@@ -241,12 +242,46 @@ def fade(
     }
     _launch(ctx, "fade", runs, meta)
 
+@app.command()
+def card(
+    ctx: typer.Context,
+    scenario: Path = typer.Option(Path("scenarios/town.yaml"), help="Scenario file."),
+    chains: int = typer.Option(10, min=1, help="Number of chains."),
+    length: int = typer.Option(8, min=2, help="People in each chain."),
+    news: str = typer.Option(FADE_NEWS, help="Pattern showing the second rumor survived."),
+    temperature: float = typer.Option(0.7, min=0, help="Temperature for retelling."),
+    seed: int = typer.Option(None, help="Random if omitted."),
+    runs: Path = typer.Option(Path("runs/card"), help="Where run logs are kept."),
+) -> None:
+    """Pass the second rumor on as a card of slots, changing one slot per person."""
+    people = load_town_scenario(scenario)
+    if len(people.rumors) < 2:
+        raise typer.BadParameter("the scenario needs two rumors")
+    if length > len(people.people):
+        raise typer.BadParameter("--length is more than the number of people")
+    seed = random.randrange(2**31) if seed is None else seed
+    meta = {
+        "scenario": people.model_dump(),
+        "model": Settings().llm_model,
+        "seed": seed,
+        "card_version": prompts.CARD_VERSION,
+        "temperature": temperature,
+        "card_temperature": CARD_TEMPERATURE,
+        "chains": chains,
+        "length": length,
+        "news": news,
+        "memory_words": prompts.MEMORY_WORDS,
+        "cut_words": CUT_WORDS,
+    }
+    _launch(ctx, "card", runs, meta)
+
+
 init_app = typer.Typer(
     no_args_is_help=True,
     help="Create a run for `work` to do later. Takes the same options; calls no model.",
 )
 app.add_typer(init_app, name="init")
-for command in (run, mix, town, absorb, fade):
+for command in (run, mix, town, absorb, fade, card):
     init_app.command()(command)
 
 

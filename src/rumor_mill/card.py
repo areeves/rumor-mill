@@ -1,0 +1,126 @@
+"""Does a rumor kept in slots distort in a way worth reading?
+
+The model only sorts what was heard into a card and puts a card back into words.
+The code makes the distortion: one change to one card per person, named after
+what Allport and Postman saw happen to rumors.
+
+- level: a detail drops out
+- sharpen: it gets worse
+- assimilate: something the listener knows becomes the reason
+"""
+
+import random
+import re
+from collections.abc import Iterator
+
+from pydantic import ValidationError
+
+from . import prompts
+from .fade import NEWS
+from .llm import LLM
+from .models import Card, CardReading, TownScenario
+from .simulation import compress
+from .town import CUT_WORDS
+
+# Filling in a card is meant to be faithful, so it is kept cool.
+CARD_TEMPERATURE = 0.2
+
+# The slots that may drop out. Who did what never does.
+LEVELLED = ("to_whom", "where", "why")
+
+LABELS = {
+    "who": "Who",
+    "did_what": "Did what",
+    "to_whom": "To whom",
+    "where": "Where",
+    "why": "Why",
+}
+
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "who": {"type": "string", "minLength": 1, "maxLength": 80},
+        "did_what": {"type": "string", "minLength": 1, "maxLength": 120},
+        "to_whom": {"type": "string", "maxLength": 80},
+        "where": {"type": "string", "maxLength": 80},
+        "why": {"type": "string", "maxLength": 160},
+        "how_bad": {"type": "integer", "enum": [1, 2, 3, 4, 5]},
+    },
+    "required": ["who", "did_what", "to_whom", "where", "why", "how_bad"],
+    "additionalProperties": False,
+}
+
+
+def fill(llm: LLM, heard: str, *, temperature: float) -> Card:
+    for _ in range(3):
+        reply = llm.complete(*prompts.fill_card(heard), temperature=temperature, schema=SCHEMA)
+        try:
+            return Card.model_validate_json(reply)
+        except ValidationError:
+            continue
+    raise RuntimeError(f"three replies were not a card; the last was: {reply}")
+
+
+def distort(card: Card, facts: list[str], rng: random.Random) -> tuple[Card, str]:
+    """Make one change, chosen from those that would do something to this card."""
+    filled = [slot for slot in LEVELLED if getattr(card, slot).strip()]
+    kinds = []
+    if filled:
+        kinds.append("level")
+    if card.how_bad < 5:
+        kinds.append("sharpen")
+    if facts:
+        kinds.append("assimilate")
+    if not kinds:
+        return card, "none"
+
+    kind = rng.choice(kinds)
+    if kind == "level":
+        slot = rng.choice(filled)
+        return card.model_copy(update={slot: ""}), f"level {slot}"
+    if kind == "sharpen":
+        return card.model_copy(update={"how_bad": card.how_bad + 1}), "sharpen"
+    return card.model_copy(update={"why": rng.choice(facts)}), "assimilate"
+
+
+def card(
+    scenario: TownScenario,
+    llm: LLM,
+    *,
+    chains: int,
+    length: int,
+    rng: random.Random,
+    news: str = NEWS,
+    temperature: float = 0.7,
+    card_temperature: float = CARD_TEMPERATURE,
+    memory_words: int = prompts.MEMORY_WORDS,
+) -> Iterator[CardReading]:
+    """Yield each person's turn in `chains` chains passing on the second rumor."""
+    for chain in range(1, chains + 1):
+        heard = scenario.rumors[1]
+        for position, person in enumerate(scenario.people[:length], start=1):
+            filled = fill(llm, heard, temperature=card_temperature)
+            changed, change = distort(filled, person.knows, rng)
+            slots = {
+                label: getattr(changed, slot)
+                for slot, label in LABELS.items()
+                if getattr(changed, slot).strip()
+            }
+            recalled = llm.complete(
+                *prompts.tell_card(person.name, slots, changed.how_bad, memory_words),
+                temperature=temperature,
+            )
+            text = compress(recalled, CUT_WORDS)
+            yield CardReading(
+                chain=chain,
+                position=position,
+                holder=person.name,
+                heard=heard,
+                filled=filled,
+                change=change,
+                card=changed,
+                recalled=recalled,
+                text=text,
+                has_news=bool(re.search(news, text, re.IGNORECASE)),
+            )
+            heard = text

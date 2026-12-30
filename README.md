@@ -47,6 +47,7 @@ docker compose run --rm cli fade                         # where in a chain is n
 docker compose run --rm cli fade --separate              # keep news apart from reasons
 docker compose run --rm cli fade --reasons-only          # pass on only the guesses
 docker compose run --rm cli fade --one-fact              # each listener uses one relevant fact
+docker compose run --rm cli card                         # pass it on as slots, one change each
 docker compose run --rm --no-deps cli stakes             # who cares about each rumor (no LLM)
 docker compose run --rm cli --help
 ```
@@ -70,7 +71,8 @@ docker compose --profile worker logs -f worker
 docker compose --profile worker down                        # stop the worker and the model
 ```
 
-`init` takes the same options as `run`, `mix`, `town`, `absorb` and `fade`, which
+`init` takes the same options as `run`, `mix`, `town`, `absorb`, `fade` and
+`card`, which
 still create and do a run in one go. A run resumes by answering its calls from
 `calls.jsonl` until they run out. It must use the same model, and the same code:
 if a prompt differs from the logged one, the run is marked failed. A run that
