@@ -1,6 +1,7 @@
 import json
 import random
 import re
+from pathlib import Path
 
 import pytest
 
@@ -97,7 +98,7 @@ def test_the_schema_is_sent_as_a_response_format(monkeypatch):
 
 
 def test_no_town_fact_is_left_in_the_first_person():
-    for person in load_town_scenario("scenarios/town.yaml").people:
+    for person in load_town_scenario(Path("scenarios/town.yaml")).people:
         for fact in person.knows:
             assert not re.search(r"\b(I|me|my|mine|myself|am)\b", named(fact, person.name), re.I)
     assert named("Marta owes me money for lard.", "Bert") == "Marta owes Bert money for lard."
