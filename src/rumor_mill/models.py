@@ -141,7 +141,8 @@ class Card(BaseModel):
     did_what: str
     to_whom: str
     where: str
-    why: str
+    why: list[str]
+    """The reasons given, oldest first."""
     how_bad: int = Field(ge=1, le=5)
 
 

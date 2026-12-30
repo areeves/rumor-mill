@@ -161,7 +161,7 @@ def interpret_reason(
 
 
 # Bump when the wording of `fill_card` or `tell_card` changes.
-CARD_VERSION = 3
+CARD_VERSION = 4
 
 
 def fill_card(heard: str) -> tuple[str, str]:
@@ -172,7 +172,7 @@ def fill_card(heard: str) -> tuple[str, str]:
         "did_what: what they did or did not do\n"
         "to_whom: who or what it was done to\n"
         "where: the place\n"
-        "why: the reason given for it\n"
+        "why: the reasons given for it, as a list, which is empty if none is given\n"
         "Reply with the card as JSON."
     )
     user = f'Gossip: "{heard}"'
@@ -190,7 +190,11 @@ TONES = {
 
 
 def tell_card(
-    name: str, slots: dict[str, str], how_bad: int, max_words: int = MEMORY_WORDS
+    name: str,
+    slots: dict[str, str],
+    how_bad: int,
+    max_words: int = MEMORY_WORDS,
+    both: bool = False,
 ) -> tuple[str, str]:
     """`slots` are the card's filled slots, by label."""
     system = (
@@ -200,5 +204,7 @@ def tell_card(
         "that is not in the notes. Call everyone by name, never I, me or you. Do not "
         "mention the notes."
     )
+    if both:
+        system += " Give both reasons."
     user = "\n".join(f"{label}: {value}" for label, value in slots.items())
     return system, user

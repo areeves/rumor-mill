@@ -5,13 +5,13 @@ from pathlib import Path
 
 import pytest
 
-from rumor_mill.card import card, distort, fill, named
+from rumor_mill.card import card, distort, fill, named, notes
 from rumor_mill.llm import OpenAICompatibleLLM
 from rumor_mill.models import Card, Person, TownScenario
 from rumor_mill.prompts import TONES
 from rumor_mill.scenario import load_town_scenario
 
-BLANK = {"who": "Marta", "did_what": "kept her shop shut", "to_whom": "", "where": "", "why": ""}
+BLANK = {"who": "Marta", "did_what": "kept her shop shut", "to_whom": "", "where": "", "why": []}
 TOWN = TownScenario(
     title="t",
     rumors=["The mayor carried a basket.", "Marta did not open her shop."],
@@ -41,7 +41,7 @@ def test_each_person_hears_only_what_the_last_one_said():
 
 
 def test_who_did_what_is_never_dropped():
-    start = Card(**{**BLANK, "where": "the bakery", "why": "a cold"}, how_bad=5)
+    start = Card(**{**BLANK, "where": "the bakery", "why": ["a cold"]}, how_bad=5)
     seen = set()
     for seed in range(100):
         changed, change = distort(start, ["Marta keeps bees."], random.Random(seed))
@@ -104,3 +104,24 @@ def test_no_town_fact_is_left_in_the_first_person():
     assert named("Marta owes me money for lard.", "Bert") == "Marta owes Bert money for lard."
     assert named("I am worried.", "Rosa") == "Rosa is worried."
     assert named("My goats ran off.", "Jasper") == "Jasper's goats ran off."
+
+
+def test_reasons_pile_up_to_the_cap_and_drop_one_at_a_time():
+    start = Card(**{**BLANK, "why": ["a cold.", "a feud."]}, how_bad=5)
+    seen = {}
+    for seed in range(100):
+        changed, change = distort(start, ["Marta keeps bees.", "a feud."], random.Random(seed))
+        seen.setdefault(change, set()).add(tuple(changed.why))
+    assert seen["assimilate"] == {("a feud.", "Marta keeps bees.")}
+    assert seen["level why"] == {("a cold.",), ("a feud.",)}
+    assert notes(start)["Why"] == "a cold; and a feud"
+
+
+def test_blank_reasons_are_dropped_and_the_teller_is_asked_for_both():
+    two = json.dumps({**BLANK, "why": ["", "a cold"]})
+    assert fill(Scripted(two), "news", 1, temperature=0.2).why == ["a cold"]
+    llm = Scripted(*[json.dumps({**BLANK, "why": ["a cold", "a feud"]})] * 3)
+    readings = list(card(TOWN, llm, chains=1, length=3, rng=random.Random(2)))
+    tellers = [system for system, _, _, schema in llm.asked if schema is None]
+    for reading, system in zip(readings, tellers):
+        assert ("Give both reasons." in system) == (len(reading.card.why) == 2)

@@ -7,7 +7,8 @@ what Allport and Postman saw happen to rumors.
 
 - level: a detail drops out
 - sharpen: it gets worse
-- assimilate: something the listener knows becomes the reason
+- assimilate: something the listener knows becomes a reason, alongside the one
+  already there
 """
 
 import json
@@ -28,6 +29,10 @@ CARD_TEMPERATURE = 0.2
 # How bad every chain starts out. Only sharpening raises it.
 START_HOW_BAD = 1
 
+# Most reasons a card holds; a newer one pushes out the oldest. Two still fit in
+# the words a teller is allowed.
+MAX_REASONS = 2
+
 # The slots that may drop out. Who did what never does.
 LEVELLED = ("to_whom", "where", "why")
 
@@ -46,7 +51,11 @@ SCHEMA = {
         "did_what": {"type": "string", "minLength": 1, "maxLength": 120},
         "to_whom": {"type": "string", "maxLength": 80},
         "where": {"type": "string", "maxLength": 80},
-        "why": {"type": "string", "maxLength": 160},
+        "why": {
+            "type": "array",
+            "items": {"type": "string", "maxLength": 160},
+            "maxItems": MAX_REASONS,
+        },
     },
     "required": ["who", "did_what", "to_whom", "where", "why"],
     "additionalProperties": False,
@@ -57,9 +66,11 @@ def fill(llm: LLM, heard: str, how_bad: int, *, temperature: float) -> Card:
     for _ in range(3):
         reply = llm.complete(*prompts.fill_card(heard), temperature=temperature, schema=SCHEMA)
         try:
-            return Card.model_validate({**json.loads(reply), "how_bad": how_bad})
+            filled = Card.model_validate({**json.loads(reply), "how_bad": how_bad})
         except (ValueError, TypeError):  # not JSON, not an object, or slots wrong
             continue
+        said = [reason for reason in filled.why if reason.strip()]
+        return filled.model_copy(update={"why": said[-MAX_REASONS:]})
     raise RuntimeError(f"three replies were not a card; the last was: {reply}")
 
 
@@ -85,13 +96,14 @@ def named(fact: str, name: str) -> str:
 
 def distort(card: Card, facts: list[str], rng: random.Random) -> tuple[Card, str]:
     """Make one change, chosen from those that would do something to this card."""
-    filled = [slot for slot in LEVELLED if getattr(card, slot).strip()]
+    filled = [slot for slot in LEVELLED if getattr(card, slot)]
+    new = [fact for fact in facts if fact not in card.why]
     kinds = []
     if filled:
         kinds.append("level")
     if card.how_bad < 5:
         kinds.append("sharpen")
-    if facts:
+    if new:
         kinds.append("assimilate")
     if not kinds:
         return card, "none"
@@ -99,10 +111,27 @@ def distort(card: Card, facts: list[str], rng: random.Random) -> tuple[Card, str
     kind = rng.choice(kinds)
     if kind == "level":
         slot = rng.choice(filled)
+        if slot == "why":  # one reason drops out, not all of them
+            left = list(card.why)
+            left.pop(rng.randrange(len(left)))
+            return card.model_copy(update={"why": left}), "level why"
         return card.model_copy(update={slot: ""}), f"level {slot}"
     if kind == "sharpen":
         return card.model_copy(update={"how_bad": card.how_bad + 1}), "sharpen"
-    return card.model_copy(update={"why": rng.choice(facts)}), "assimilate"
+    why = [*card.why, rng.choice(new)][-MAX_REASONS:]
+    return card.model_copy(update={"why": why}), "assimilate"
+
+
+def notes(card: Card) -> dict[str, str]:
+    """The card's filled slots by label, as the teller is given them."""
+    slots = {}
+    for slot, label in LABELS.items():
+        value = getattr(card, slot)
+        if slot == "why":
+            value = "; and ".join(reason.rstrip(".") for reason in value)
+        if value.strip():
+            slots[label] = value
+    return slots
 
 
 def card(
@@ -123,13 +152,14 @@ def card(
         for position, person in enumerate(scenario.people[:length], start=1):
             filled = fill(llm, heard, how_bad, temperature=card_temperature)
             changed, change = distort(filled, [named(f, person.name) for f in person.knows], rng)
-            slots = {
-                label: getattr(changed, slot)
-                for slot, label in LABELS.items()
-                if getattr(changed, slot).strip()
-            }
             recalled = llm.complete(
-                *prompts.tell_card(person.name, slots, changed.how_bad, memory_words),
+                *prompts.tell_card(
+                    person.name,
+                    notes(changed),
+                    changed.how_bad,
+                    memory_words,
+                    both=len(changed.why) > 1,
+                ),
                 temperature=temperature,
             )
             text = compress(recalled, CUT_WORDS)

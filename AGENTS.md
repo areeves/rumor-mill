@@ -157,9 +157,10 @@ and `sharpen` is lost because each person rates the card afresh.
 `card` version 2 (runs 058 and 059) has the code keep `how_bad`: the closure
 lasts and the rumor escalates down a chain.
 
-**Next:** run `card` version 3, which puts the owner's name on their first-person
-facts, then let `assimilate` add to the reason instead of replacing it, with the
-code capping how many reasons are kept.
+**Next:** run `card` version 4 on both seeds: it names the owner of a
+first-person fact, and `assimilate` now adds a reason, keeping at most two.
+Compare with runs 058 and 059. Do both reasons survive the retelling, do the
+stories stay readable, and are `I` and `me` gone?
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
