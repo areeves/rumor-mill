@@ -42,6 +42,3 @@ jobs:
       # Starts the image without the model server, so nothing is downloaded.
       - name: Smoke test the CLI
         run: docker compose run --rm --no-deps cli --help
-      # Downloads the small embedding model and loads it as the cli user.
-      - name: Score stakes with the embedding model
-        run: docker compose run --rm --no-deps cli stakes

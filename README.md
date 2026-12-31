@@ -37,18 +37,9 @@ docker compose run --rm cli run --mishear 0.05    # lose fewer words (default 0.
 docker compose run --rm cli run --memory-words 20 # remember even less
 docker compose run --rm cli run --seed 42         # reuse a seed
 docker compose run --rm cli show                  # replay the latest run
-docker compose run --rm cli mix                   # do two stories muddle together?
 docker compose run --rm cli town                  # same news, different knowledge
-docker compose run --rm cli town --tell 2         # each reading goes to two more
-docker compose run --rm cli town --tell 2 --firsthand 4  # four hear later rumors directly
-docker compose run --rm cli town --interest              # interest decides how many are told
-docker compose run --rm cli absorb                       # is new news swallowed by old?
 docker compose run --rm cli fade                         # where in a chain is new news lost?
-docker compose run --rm cli fade --separate              # keep news apart from reasons
-docker compose run --rm cli fade --reasons-only          # pass on only the guesses
-docker compose run --rm cli fade --one-fact              # each listener uses one relevant fact
 docker compose run --rm cli card                         # pass it on as slots, one change each
-docker compose run --rm --no-deps cli stakes             # who cares about each rumor (no LLM)
 docker compose run --rm cli --help
 ```
 
@@ -71,9 +62,8 @@ docker compose --profile worker logs -f worker
 docker compose --profile worker down                        # stop the worker and the model
 ```
 
-`init` takes the same options as `run`, `mix`, `town`, `absorb`, `fade` and
-`card`, which
-still create and do a run in one go. A run resumes by answering its calls from
+`init` takes the same options as `run`, `town`, `fade` and `card`, which still
+create and do a run in one go. A run resumes by answering its calls from
 `calls.jsonl` until they run out. It must use the same model, and the same code:
 if a prompt differs from the logged one, the run is marked failed. A run that
 fails three times with no progress is also given up on; `work --retry-failed`

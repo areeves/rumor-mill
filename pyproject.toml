@@ -8,7 +8,6 @@ version = "0.1.0"
 description = "Watch a rumor mutate as small-LLM characters pass it along."
 requires-python = ">=3.11"
 dependencies = [
-    "fastembed>=0.7",
     "openai>=1.50",
     "pydantic>=2.7",
     "pydantic-settings>=2.3",

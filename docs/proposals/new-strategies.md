@@ -1,7 +1,9 @@
 # Proposal: new strategies
 
-Status: ideas, none built. From a review of the docs, code and recorded runs,
-2026-12-28, with a second review by another agent folded in.
+Status: ideas from a review of the docs, code and recorded runs, 2026-12-28,
+with a second review by another agent folded in. The rumor card (A) and one fact
+per listener were built later. One fact per listener has since been removed, as
+have some other things mentioned below (see "Removed" in `AGENTS.md`).
 
 ## What seems to hold the output back
 

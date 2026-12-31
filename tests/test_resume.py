@@ -6,14 +6,13 @@ from openai import APIConnectionError
 from typer.testing import CliRunner
 
 from rumor_mill import cli, worker
+from rumor_mill.config import Settings
 from rumor_mill.store import RunLog
 
 # What each kind of run is started with here, kept small.
 KINDS = {
     "run": ["--length", "4"],
-    "mix": ["--samples", "3"],
-    "town": ["--chain"],
-    "absorb": ["--samples", "2"],
+    "town": [],
     "fade": ["--chains", "1", "--length", "3"],
     "card": ["--chains", "1", "--length", "3"],
 }
@@ -90,7 +89,7 @@ def test_a_resumed_run_matches_an_uninterrupted_one(tmp_path, kind):
 
 
 def test_a_line_cut_off_by_a_crash_is_done_again(tmp_path):
-    run = start(tmp_path, "mix")
+    run = start(tmp_path, "fade")
     invoke("work", "--runs", tmp_path)
     expected = run.results_file.read_bytes()
     for file in (run.calls_file, run.results_file):
@@ -105,7 +104,7 @@ def test_a_line_cut_off_by_a_crash_is_done_again(tmp_path):
 
 
 def test_a_changed_prompt_stops_the_run_and_keeps_its_results(tmp_path):
-    run = start(tmp_path, "mix")
+    run = start(tmp_path, "fade")
     Model.fail_at = 3
     invoke("work", "--runs", tmp_path)
     kept = run.results_file.read_bytes()
@@ -119,7 +118,7 @@ def test_a_changed_prompt_stops_the_run_and_keeps_its_results(tmp_path):
 
 
 def test_a_run_that_keeps_failing_is_given_up_on(tmp_path):
-    run = start(tmp_path, "mix")
+    run = start(tmp_path, "fade")
     for expected in ("stopped", "stopped", "failed"):
         Model.made, Model.fail_at = 0, 1
         invoke("work", "--runs", tmp_path)
@@ -133,7 +132,7 @@ def test_a_run_that_keeps_failing_is_given_up_on(tmp_path):
 
 
 def test_an_unreachable_server_is_not_counted_against_the_run(tmp_path):
-    run = start(tmp_path, "mix")
+    run = start(tmp_path, "fade")
     Model.error = APIConnectionError(request=SimpleNamespace(headers={}))
     for _ in range(4):
         Model.made, Model.fail_at = 0, 1
@@ -143,7 +142,7 @@ def test_an_unreachable_server_is_not_counted_against_the_run(tmp_path):
 
 
 def test_a_stop_request_is_logged(tmp_path):
-    run = start(tmp_path, "mix")
+    run = start(tmp_path, "fade")
     Model.fail_at, Model.error = 2, worker.Stopped("SIGTERM")
     assert invoke("work", "--runs", tmp_path).exit_code == 130
     assert run.status()["state"] == "stopped"
@@ -151,16 +150,36 @@ def test_a_stop_request_is_logged(tmp_path):
 
 
 def test_the_log_holds_what_was_printed(tmp_path):
-    result = invoke("mix", "--samples", "2", "--runs", tmp_path)
+    result = invoke("fade", "--chains", "1", "--length", "2", "--runs", tmp_path)
     assert result.exit_code == 0, result.output
     (run,) = RunLog.all(tmp_path)
     log = run.log_file.read_text()
-    assert "words kept from each event" in log and "finished" in log
+    assert "Readings that still match the news" in log and "finished" in log
 
 
 def test_runs_for_another_model_are_left_alone(tmp_path, monkeypatch):
-    run = start(tmp_path, "mix")
+    run = start(tmp_path, "fade")
     monkeypatch.setenv("RUMOR_LLM_MODEL", "another")
     assert "Skipping" in invoke("work", "--runs", tmp_path).output
     assert run.status()["state"] == "pending"
     assert "pending" in invoke("status", "--runs", tmp_path).output
+
+
+@pytest.mark.parametrize(
+    "old, why",
+    [
+        ({"kind": "mix"}, "no mix command"),
+        ({"kind": "town", "tell": 2}, "option that has been removed"),
+        ({"kind": "fade", "separate": True}, "option that has been removed"),
+    ],
+)
+def test_an_old_run_that_can_no_longer_be_done_is_skipped(tmp_path, old, why):
+    left = RunLog.create(tmp_path, {**old, "model": Settings().llm_model, "seed": 1})
+    later = start(tmp_path, "card")
+
+    result = invoke("work", "--runs", tmp_path)
+    assert result.exit_code == 0, result.output
+    assert why in result.output
+    assert left.status()["state"] == "pending"
+    assert later.status()["state"] == "done"
+    assert old["kind"] in invoke("status", "--runs", tmp_path).output
