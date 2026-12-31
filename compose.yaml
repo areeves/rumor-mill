@@ -1,9 +1,9 @@
 services:
   llm:
-    image: ghcr.io/ggml-org/llama.cpp:${LLAMA_TAG:-server}
+    image: ghcr.io/ggml-org/llama.cpp:${LLAMA_TAG:-server-b13719}
     command:
       - -hf
-      - ${MODEL_REPO:-Qwen/Qwen3-4B-GGUF}:${MODEL_QUANT:-Q4_K_M}
+      - ${MODEL_REPO:-unsloth/Qwen3.5-4B-GGUF}:${MODEL_QUANT:-Q4_K_M}
       - --ctx-size
       - "4096"
       - --parallel
@@ -37,7 +37,7 @@ services:
         condition: service_healthy
     environment:
       RUMOR_LLM_BASE_URL: http://llm:8080/v1
-      RUMOR_LLM_MODEL: ${MODEL_REPO:-Qwen/Qwen3-4B-GGUF}
+      RUMOR_LLM_MODEL: ${MODEL_REPO:-unsloth/Qwen3.5-4B-GGUF}
     volumes:
       - ./runs:/app/runs
       - ./scenarios:/app/scenarios:ro
