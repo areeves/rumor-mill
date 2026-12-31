@@ -186,7 +186,10 @@ def carded(meta: dict, llm: LLM, run: RunLog, console, embed, verbose: bool) -> 
             count[1] += reading.has_news
             changes[reading.change] += 1
             console.print(f"\n[bold]Chain {reading.chain}, {escape(reading.holder)}[/]")
-            filled = " | ".join(str(v) or "-" for v in reading.filled.model_dump().values())
+            filled = " | ".join(
+                ("; ".join(v) if isinstance(v, list) else str(v)) or "-"
+                for v in reading.filled.model_dump().values()
+            )
             console.print(f"[dim]card: {escape(filled)}[/]")
             console.print(
                 f"[dim]change: {escape(reading.change)}, how bad now {reading.card.how_bad}[/]"

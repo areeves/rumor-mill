@@ -41,7 +41,7 @@ class Model:
                     "did_what": "kept the shop shut",
                     "to_whom": "",
                     "where": "the bakery",
-                    "why": "",
+                    "why": [],
                 }
             )
         return f"The shop stayed shut, take {self.seed + self.calls}."
