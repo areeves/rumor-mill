@@ -1,12 +1,15 @@
 import json
 import random
+import re
+from pathlib import Path
 
 import pytest
 
-from rumor_mill.card import card, distort, fill
+from rumor_mill.card import card, distort, fill, named
 from rumor_mill.llm import OpenAICompatibleLLM
 from rumor_mill.models import Card, Person, TownScenario
 from rumor_mill.prompts import TONES
+from rumor_mill.scenario import load_town_scenario
 
 BLANK = {"who": "Marta", "did_what": "kept her shop shut", "to_whom": "", "where": "", "why": ""}
 TOWN = TownScenario(
@@ -92,3 +95,12 @@ def test_the_schema_is_sent_as_a_response_format(monkeypatch):
     llm.complete("s", "u", temperature=0.2)
     assert sent[0]["response_format"]["json_schema"]["schema"] == {"type": "object"}
     assert "response_format" not in sent[1] and sent[1]["max_tokens"] == 160
+
+
+def test_no_town_fact_is_left_in_the_first_person():
+    for person in load_town_scenario(Path("scenarios/town.yaml")).people:
+        for fact in person.knows:
+            assert not re.search(r"\b(I|me|my|mine|myself|am)\b", named(fact, person.name), re.I)
+    assert named("Marta owes me money for lard.", "Bert") == "Marta owes Bert money for lard."
+    assert named("I am worried.", "Rosa") == "Rosa is worried."
+    assert named("My goats ran off.", "Jasper") == "Jasper's goats ran off."
