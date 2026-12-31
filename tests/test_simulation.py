@@ -59,6 +59,9 @@ def test_noise_and_cleanup():
     assert clean('<think>hmm</think>\n "Hello\nthere" ') == "Hello there"
     assert clean("News: The pie is gone.") == "The pie is gone."
     assert clean("Good news: pie.") == "Good news: pie."
+    assert clean("A draft of it. </think> The pie is gone.") == "The pie is gone."
+    assert clean("The pie is gone. </think>") == "The pie is gone."
+    assert clean("</think>") == ""
 
 
 def test_leading_address_is_not_heard():

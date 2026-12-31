@@ -25,7 +25,10 @@ class LLM(Protocol):
 
 
 def clean(text: str) -> str:
-    text = THINK_BLOCK.sub("", text).strip()
+    text = THINK_BLOCK.sub("", text)
+    # A closing tag can also turn up alone, between a sentence and its repeat.
+    said = [part.strip() for part in text.split("</think>") if part.strip()]
+    text = said[-1] if said else ""
     if len(text) > 1 and text[0] == text[-1] == '"':
         text = text[1:-1].strip()
     return LABEL.sub("", " ".join(text.split()))
