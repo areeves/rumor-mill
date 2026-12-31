@@ -24,26 +24,27 @@ distorts. Success means amusing, traceable drift, not accuracy.
 - Only what the listener *remembers* is carried forward. No call sees the
   original event except the witness's first retelling.
 
+## Where to resume
+
+*Last updated 2026-12-31, when the project was set down.*
+
+1. Read [the last review](docs/proposals/review-2026-12-31.md): what works, the
+   limits of those results, and ideas rated by odds and effort.
+2. Try `card` on a second rumor (commands in the review). Everything known about
+   it comes from one.
+3. Then consider shuffled casts and swapped roles, one PR each, and removing
+   `run` and `fade`.
+
 ## Current state
 
-*Last updated 2026-12-29.*
-
-Iteration 1 works: a single chain of 20 characters, two model calls per hop
-(tell, recall). Prompts are at version 4. A leading "Name," is now removed from
-what the speaker says before mishearing (recommendation 1); `told` keeps the
-raw text. Runs 006 and 007 record the effect: no listener entered a rumor.
-
-Each listener's memory is now capped at 30 words (recommendation 2), both asked
-for in `recall` and enforced by `compress`; `recalled` keeps the uncut text.
-Runs 008 and 009 record the effect: memories
-are about half as long, but copying did not clearly fall.
-
-The default mishear rate is now 0.15 (was 0.05 up to run 013): over three
-seeds it cut near-copy hops from 13 to 2 (runs 014-018 in `docs/findings.md`).
-
-Rewording scenario traits as biases on facts was tried and not adopted
-(recommendation 4): over three seeds it added motives and named characters but
-did not change copying (runs 019-021).
+- `card` (prompt version 4) is the lead experiment. `town` works. `run`, the
+  default command, and `fade` are older and candidates for removal.
+- The recorded `card` runs used `unsloth/Qwen3.5-4B-GGUF`, now the default.
+  Runs up to 032 used Qwen3 4B.
+- llama.cpp is pinned to build 13719 (commit 525dba565), the version on the
+  owner's machine on 2026-12-31. Earlier runs did not record theirs.
+- `run` uses prompt version 4, a 30-word memory cap and mishear rate 0.15. The
+  history of those choices is in `docs/findings.md`.
 
 | Run | Prompt | Outcome |
 | --- | --- | --- |
@@ -160,9 +161,8 @@ lasts and the rumor escalates down a chain.
 `card` version 4 (runs 060 and 061) has no first person left, and reasons do
 pile up, though most chains still end on one.
 
-**Next:** not chosen. The stray `</think>` seen in run 061 is fixed separately
-([PR #34](https://github.com/areeves/rumor-mill/pull/34)). `run` and `fade` were
-left for a later cleanup (see Removed, below).
+**Next:** see Where to resume. The stray `</think>` seen in run 061 is fixed
+([PR #34](https://github.com/areeves/rumor-mill/pull/34)).
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
@@ -279,8 +279,9 @@ topologies. `Version.similarity` compares with the original event.
 - No GitHub Actions workflow for model runs (PR #9): the owner runs them and
   sends a tar of `runs/`.
 - llama.cpp server over Ollama: one service, downloads the model itself.
-- Qwen3 4B Q4_K_M: ungated, Apache 2.0, about 4B. Override via `.env`.
-  Thinking is disabled per request.
+- Qwen3.5 4B Q4_K_M (unsloth's GGUF), after starting on Qwen3 4B: it
+  reinterprets more, though it garbles more. Override via `.env`. Thinking is
+  disabled per request.
 - Python with typer, pydantic, rich, openai client, so the model server can be
   swapped.
 - Chain first, town graph later: prove the drift is interesting cheaply.
@@ -300,5 +301,4 @@ topologies. `Version.similarity` compares with the original event.
   across machines.
 - Some agent sandboxes cannot reach ghcr.io, Docker Hub or Hugging Face. There,
   use the unit tests and a stand-in OpenAI-compatible server.
-- The branches `first-iteration` and `news-not-narration` are leftovers from
-  before the PR workflow. Their work is in `main`, so they can be deleted.
+- Branches of merged PRs are still on `origin` and can be deleted.
