@@ -98,6 +98,8 @@ did not change copying (runs 019-021).
 | 057 | town 1 | As 056, seed 2: nine of ten; sharpen is lost at each hop |
 | 058 | town 1 | Qwen3.5, card version 2: the closure lasts and the story escalates |
 | 059 | town 1 | As 058, seed 2: the same; one chain has Marta vanish in scandal |
+| 060 | town 1 | Qwen3.5, card version 4: named facts, two reasons; causes blend |
+| 061 | town 1 | As 060, seed 2: the same; a stray think tag leads to a "Mayor Thorne" |
 
 Each row is a single run, so read the comparisons as indications, not proof.
 Runs 001, 002, 004 and 006 share seed 1588420454; 005 and 007 share 664063523;
@@ -157,10 +159,11 @@ and `sharpen` is lost because each person rates the card afresh.
 `card` version 2 (runs 058 and 059) has the code keep `how_bad`: the closure
 lasts and the rumor escalates down a chain.
 
-**Next:** run `card` version 4 on both seeds: it names the owner of a
-first-person fact, and `assimilate` now adds a reason, keeping at most two.
-Compare with runs 058 and 059. Do both reasons survive the retelling, do the
-stories stay readable, and are `I` and `me` gone?
+`card` version 4 (runs 060 and 061) has no first person left, and reasons do
+pile up, though most chains still end on one.
+
+**Next:** have `clean` in `llm.py` handle a `</think>` with no opening tag, which
+let a repeated sentence through in run 061.
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 

@@ -829,3 +829,30 @@ reading the readings.
 grow as they travel. Two seeds, judged by one reader who knew which was which.
 
 Runs: [058](runs/058-card-v2/), [059](runs/059-card-v2-seed-2/).
+
+## Named facts and two reasons
+
+`card` version 4: a listener's "I", "me" and "my" are replaced by their name,
+and assimilate adds a reason, keeping at most two. Level drops one. Seeds as
+before (runs 060 and 061). No retries or errors. Both changes were run together.
+Judged by reading, by one reader who knew the version.
+
+- **First person is gone:** no I, me, my or you in 160 readings, down from about 8.
+- **The closure lasts:** every reading has her shop shut or her gone, and all
+  twenty chains at the eighth person.
+- **Two reasons often survive one hop.** 24 of 33 cards sent with two came back
+  from the next reader with two.
+- **Endings rarely hold both**, about 7 of 20. Level drops a reason often, and
+  the teller sometimes blends two into one.
+- **Blending makes new stories** ("the mayor sided with the cat") and some muddle
+  ("sold Edna a stale loaf because she sold bad bread").
+- **Tone turns into causes.** With no reason sent, the next card still found one
+  in 19 of 41 cases, often from the dramatic wording ("to leave the town in
+  silence"). That takes one of the two places.
+- **A stray `</think>` got through** (run 061, chain 5): the model wrote the
+  sentence, the tag, and the sentence again, and `clean` only removes a block
+  that starts with `<think>`. The next readings then grew a "Mayor Thorne".
+
+**Verdict:** causes do pile up, mildly, and the stories stay readable. Keep it.
+
+Runs: [060](runs/060-card-v4/), [061](runs/061-card-v4-seed-2/).
