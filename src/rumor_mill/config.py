@@ -10,6 +10,3 @@ class Settings(BaseSettings):
     llm_api_key: str = "not-needed"
     llm_model: str = "local"
     llm_timeout: float = 600.0
-    embed_model: str = "BAAI/bge-small-en-v1.5"
-    embed_cache: str | None = None
-    """Where the embedding model is kept; the library's default if unset."""

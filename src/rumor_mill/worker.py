@@ -5,7 +5,6 @@ import logging
 import signal
 import sys
 import threading
-from collections.abc import Callable
 from contextlib import contextmanager
 
 from openai import APIConnectionError, InternalServerError
@@ -86,23 +85,17 @@ def stop_signals():
             signal.signal(getattr(signal, name), handler)
 
 
-def attempt(
-    run: RunLog,
-    console: Console,
-    embedder: Callable,
-    *,
-    verbose: bool = False,
-) -> str:
+def attempt(run: RunLog, console: Console, *, verbose: bool = False) -> str:
     """Do `run` from where it got to. Returns how it went."""
     try:
         with run.lock(), stop_signals(), logging_to(run.log_file) as file:
-            return _attempt(run, Tee(console, file), embedder, verbose)
+            return _attempt(run, Tee(console, file), verbose)
     except Busy:
         console.print(f"{run.path} is being worked on by another process.")
         return BUSY
 
 
-def _attempt(run: RunLog, out: Tee, embedder: Callable, verbose: bool) -> str:
+def _attempt(run: RunLog, out: Tee, verbose: bool) -> str:
     meta, status = run.meta(), run.status()
     if status["state"] == "running":
         log.warning(
@@ -116,7 +109,7 @@ def _attempt(run: RunLog, out: Tee, embedder: Callable, verbose: bool) -> str:
     run.save_status(state="running", error=None)
     run.resume_results()
     try:
-        EXPERIMENTS[meta["kind"]](meta, llm, run, out, embedder, verbose)
+        EXPERIMENTS[meta["kind"]](meta, llm, run, out, verbose)
     except Stopped as stopped:
         log.warning("stopped by %s after %d calls", stopped, llm.done)
         run.save_status(state="stopped", error=f"stopped by {stopped}")

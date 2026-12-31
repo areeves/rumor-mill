@@ -22,9 +22,7 @@ except ImportError:  # not on Windows outside Docker
 
 RESULTS = {
     "run": "versions.jsonl",
-    "mix": "samples.jsonl",
     "town": "readings.jsonl",
-    "absorb": "samples.jsonl",
     "fade": "readings.jsonl",
     "card": "readings.jsonl",
 }

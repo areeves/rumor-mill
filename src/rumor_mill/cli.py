@@ -6,13 +6,12 @@ import typer
 from rich.console import Console
 from rich.markup import escape
 
-from . import interest as scoring
 from . import prompts, report, worker
-from .absorb import NEWS, OLD
 from .card import CARD_TEMPERATURE
 from .config import Settings
+from .experiments import unsupported
 from .fade import NEWS as FADE_NEWS
-from .scenario import load_mix_scenario, load_scenario, load_town_scenario
+from .scenario import load_scenario, load_town_scenario
 from .store import RunLog
 from .town import CUT_WORDS
 
@@ -53,134 +52,26 @@ def run(
     _launch(ctx, "run", runs, meta, verbose=verbose)
 
 @app.command()
-def mix(
-    ctx: typer.Context,
-    scenario: Path = typer.Option(Path("scenarios/two_events.yaml"), help="Scenario file."),
-    samples: int = typer.Option(10, min=1, help="Number of listeners."),
-    temperature: float = typer.Option(0.7, min=0, help="Temperature for remembering."),
-    seed: int = typer.Option(None, help="Random if omitted."),
-    runs: Path = typer.Option(Path("runs/mix"), help="Where run logs are kept."),
-) -> None:
-    """Show listeners two events and see whether their memories muddle them."""
-    stories = load_mix_scenario(scenario)
-    seed = random.randrange(2**31) if seed is None else seed
-    meta = {
-        "scenario": stories.model_dump(),
-        "model": Settings().llm_model,
-        "seed": seed,
-        "mix_version": prompts.MIX_VERSION,
-        "temperature": temperature,
-        "memory_words": prompts.MEMORY_WORDS,
-        "samples": samples,
-    }
-    _launch(ctx, "mix", runs, meta)
-
-@app.command()
 def town(
     ctx: typer.Context,
     scenario: Path = typer.Option(Path("scenarios/town.yaml"), help="Scenario file."),
-    pass_on: bool = typer.Option(
-        False, "--chain", help="Pass each reading on, not the original rumor."
-    ),
-    tell: int = typer.Option(
-        0, min=0, help="Pass each reading to the next N people. 1 is the same as --chain."
-    ),
-    firsthand: int = typer.Option(
-        1,
-        min=1,
-        help="With --tell, --chain or --interest: how many hear each later rumor as it really is.",
-    ),
-    interest: bool = typer.Option(
-        False, "--interest", help="Let each person's interest decide how many they tell."
-    ),
-    quiet_below: float = typer.Option(
-        scoring.QUIET_BELOW, min=0, help="With --interest: lower scores tell nobody. 0 for never."
-    ),
-    loud_above: float = typer.Option(
-        scoring.LOUD_ABOVE, min=0, help="With --interest: scores from here tell three."
-    ),
-    background: bool = typer.Option(True, help="Give people their own facts."),
     temperature: float = typer.Option(0.7, min=0, help="Temperature for readings."),
     seed: int = typer.Option(None, help="Random if omitted."),
     runs: Path = typer.Option(Path("runs/town"), help="Where run logs are kept."),
 ) -> None:
     """See what the same news means to people who know different things."""
-    if pass_on and tell > 1:
-        raise typer.BadParameter("use either --chain or --tell, not both")
-    if interest and (tell or pass_on):
-        raise typer.BadParameter("--interest decides who is told; drop --tell and --chain")
-    if interest and not background:
-        raise typer.BadParameter("--interest needs people's own facts")
-    tell = tell or int(pass_on)
     people = load_town_scenario(scenario)
-    if firsthand > 1 and not (tell or interest):
-        raise typer.BadParameter("--firsthand needs --tell, --chain or --interest")
-    if firsthand > len(people.people):
-        raise typer.BadParameter("--firsthand is more than the number of people")
-    seed = random.randrange(2**31) if seed is None else seed
-    settings = Settings()
-    scores_meta = {}
-    if interest:
-        scores_meta = {
-            "interest": {
-                "embed_model": settings.embed_model,
-                "judge_version": prompts.JUDGE_VERSION,
-                "ambiguity": scoring.AMBIGUITY,
-                "one_version": scoring.ONE_VERSION,
-                "quiet_below": quiet_below,
-                "loud_above": loud_above,
-            }
-        }
-    meta = {
-        **scores_meta,
-        "scenario": people.model_dump(),
-        "model": settings.llm_model,
-        "seed": seed,
-        "town_version": prompts.TOWN_VERSION,
-        "temperature": temperature,
-        "tell": tell,
-        "firsthand": firsthand,
-        "background": background,
-        "memory_words": prompts.MEMORY_WORDS,
-        "cut_words": CUT_WORDS,
-    }
-    _launch(ctx, "town", runs, meta)
-
-@app.command()
-def absorb(
-    ctx: typer.Context,
-    scenario: Path = typer.Option(Path("scenarios/town.yaml"), help="Scenario file."),
-    person: str = typer.Option(None, help="Who listens. The first person if omitted."),
-    samples: int = typer.Option(20, min=1, help="Readings per condition."),
-    news: str = typer.Option(NEWS, help="Pattern showing the second rumor survived."),
-    old: str = typer.Option(OLD, help="Pattern showing the first rumor came in."),
-    temperature: float = typer.Option(0.7, min=0, help="Temperature for readings."),
-    seed: int = typer.Option(None, help="Random if omitted."),
-    runs: Path = typer.Option(Path("runs/absorb"), help="Where run logs are kept."),
-) -> None:
-    """See whether the first rumor swallows the second on its first hearing."""
-    people = load_town_scenario(scenario)
-    if len(people.rumors) < 2:
-        raise typer.BadParameter("the scenario needs two rumors")
-    found = {p.name: p for p in people.people}
-    person = person or people.people[0].name
-    if person not in found:
-        raise typer.BadParameter(f"no one called {person}; choose from {', '.join(found)}")
     seed = random.randrange(2**31) if seed is None else seed
     meta = {
         "scenario": people.model_dump(),
-        "person": person,
         "model": Settings().llm_model,
         "seed": seed,
         "town_version": prompts.TOWN_VERSION,
         "temperature": temperature,
-        "samples": samples,
-        "news": news,
-        "old": old,
         "memory_words": prompts.MEMORY_WORDS,
         "cut_words": CUT_WORDS,
     }
-    _launch(ctx, "absorb", runs, meta)
+    _launch(ctx, "town", runs, meta)
 
 @app.command()
 def fade(
@@ -189,15 +80,6 @@ def fade(
     chains: int = typer.Option(10, min=1, help="Chains per condition."),
     length: int = typer.Option(8, min=2, help="People in each chain."),
     news: str = typer.Option(FADE_NEWS, help="Pattern showing the second rumor survived."),
-    separate: bool = typer.Option(
-        False, "--separate", help="Keep the news apart from the reason given for it."
-    ),
-    reasons_only: bool = typer.Option(
-        False, "--reasons-only", help="Pass on only what each person thinks is behind the news."
-    ),
-    one_fact: bool = typer.Option(
-        False, "--one-fact", help="Give each listener only the fact closest to what they heard."
-    ),
     temperature: float = typer.Option(0.7, min=0, help="Temperature for readings."),
     seed: int = typer.Option(None, help="Random if omitted."),
     runs: Path = typer.Option(Path("runs/fade"), help="Where run logs are kept."),
@@ -208,15 +90,10 @@ def fade(
         raise typer.BadParameter("the scenario needs two rumors")
     if length > len(people.people):
         raise typer.BadParameter("--length is more than the number of people")
-    if separate and reasons_only:
-        raise typer.BadParameter("use either --separate or --reasons-only, not both")
-    if one_fact and (separate or reasons_only):
-        raise typer.BadParameter("--one-fact does not combine with --separate or --reasons-only")
     seed = random.randrange(2**31) if seed is None else seed
-    settings = Settings()
     meta = {
         "scenario": people.model_dump(),
-        "model": settings.llm_model,
+        "model": Settings().llm_model,
         "seed": seed,
         "town_version": prompts.TOWN_VERSION,
         "temperature": temperature,
@@ -225,20 +102,6 @@ def fade(
         "news": news,
         "memory_words": prompts.MEMORY_WORDS,
         "cut_words": CUT_WORDS,
-        "separate": separate,
-        **(
-            {"separate_version": prompts.SEPARATE_VERSION, "part_words": prompts.PART_WORDS}
-            if separate
-            else {}
-        ),
-        "reasons_only": reasons_only,
-        **({"reason_version": prompts.REASON_VERSION} if reasons_only else {}),
-        "one_fact": one_fact,
-        **(
-            {"one_fact_version": prompts.ONE_FACT_VERSION, "embed_model": settings.embed_model}
-            if one_fact
-            else {}
-        ),
     }
     _launch(ctx, "fade", runs, meta)
 
@@ -281,7 +144,7 @@ init_app = typer.Typer(
     help="Create a run for `work` to do later. Takes the same options; calls no model.",
 )
 app.add_typer(init_app, name="init")
-for command in (run, mix, town, absorb, fade, card):
+for command in (run, town, fade, card):
     init_app.command()(command)
 
 
@@ -292,7 +155,7 @@ def _launch(ctx: typer.Context, kind: str, runs: Path, meta: dict, verbose: bool
         typer.echo(created.path.name)  # only the ID, so that a script can keep it
         return
     try:
-        outcome = worker.attempt(created, console, _load_embedder, verbose=verbose)
+        outcome = worker.attempt(created, console, verbose=verbose)
     except worker.Stopped:
         outcome = None
     if outcome != worker.DONE:
@@ -316,12 +179,12 @@ def work(
     if unknown:
         raise typer.BadParameter(f"no run called {', '.join(sorted(unknown))}")
     tried: set[str] = set()  # one go each, until there is nothing else to do
-    other_model: set[str] = set()
+    skipped: set[str] = set()
     failed = False
     try:
         with worker.stop_signals():  # also while waiting
             while True:
-                outcome = _work_once(runs, ids, tried, other_model)
+                outcome = _work_once(runs, ids, tried, skipped)
                 failed = failed or outcome == worker.FAILED
                 if outcome is None:
                     if not watch:
@@ -340,7 +203,7 @@ def work(
 
 
 def _work_once(
-    runs: Path, ids: list[str] | None, tried: set[str], other_model: set[str]
+    runs: Path, ids: list[str] | None, tried: set[str], skipped: set[str]
 ) -> str | None:
     """Do the oldest run that needs doing. None if there is none."""
     model = Settings().llm_model
@@ -350,12 +213,16 @@ def _work_once(
             continue
         if found.status()["state"] in ("done", "failed"):
             continue
-        if found.meta()["model"] != model:
-            if name not in other_model:
-                console.print(f"Skipping {name}: it needs {found.meta()['model']}, not {model}.")
-                other_model.add(name)
+        meta = found.meta()
+        why_not = unsupported(meta)
+        if not why_not and meta["model"] != model:
+            why_not = f"it needs {meta['model']}, not {model}"
+        if why_not:
+            if name not in skipped:
+                console.print(f"Skipping {name}: {why_not}.")
+                skipped.add(name)
             continue
-        outcome = worker.attempt(found, console, _load_embedder)
+        outcome = worker.attempt(found, console)
         if outcome != worker.UNAVAILABLE:
             tried.add(name)
         return outcome
@@ -375,36 +242,6 @@ def status(runs: Path = RUNS) -> None:
             ),
             soft_wrap=True,
         )
-
-
-def _load_embedder() -> scoring.Embed:
-    return _embedder(Settings())
-
-
-def _embedder(settings: Settings) -> scoring.Embed:
-    try:
-        return scoring.local_embedder(settings.embed_model, settings.embed_cache)
-    except (OSError, ValueError) as error:
-        raise RuntimeError(f"Could not load the embedding model: {error}") from error
-
-
-@app.command()
-def stakes(
-    scenario: Path = typer.Option(Path("scenarios/town.yaml"), help="Scenario file."),
-) -> None:
-    """Show how much each person has at stake in each rumor. Needs no model server."""
-    people = load_town_scenario(scenario)
-    try:
-        measure = scoring.Stakes(_embedder(Settings()))
-    except RuntimeError as error:
-        console.print(f"[red]{escape(str(error))}[/]")
-        raise typer.Exit(1)
-    for rumor in people.rumors:
-        found = {p.name: measure.stake([rumor], p.knows) for p in people.people}
-        console.print(f"\n[bold]{escape(rumor)}[/]")
-        for name, value in sorted(found.items(), key=lambda item: -item[1]):
-            rank = scoring.rank(value, list(found.values()))
-            console.print(f"{escape(name):8} similarity {value:.3f}  rank {rank:.2f}")
 
 
 @app.command()

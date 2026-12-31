@@ -1,5 +1,10 @@
 # Findings
 
+Some commands and options used below have since been removed: `mix`, `absorb`,
+`stakes`, `town`'s `--chain`, `--tell`, `--firsthand`, `--interest` and
+`--no-background`, and `fade`'s `--separate`, `--reasons-only` and `--one-fact`.
+Commit `ec47e97` is the last one that has them.
+
 ## Run 001: missing pie, 20-character chain
 
 Data: [`runs/001-missing-pie/`](runs/001-missing-pie/). Qwen3 4B (Q4_K_M),

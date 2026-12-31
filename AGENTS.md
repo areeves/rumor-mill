@@ -131,11 +131,11 @@ repeats both events, so mixing has to be done by code.
 facts, and the same news gets 20 different readings. Qwen3.5 4B reinterprets
 more than Qwen3 4B and its chain does not settle, but it garbles more.
 
-`town --tell 2` passes each reading to the next two people, so that versions
-travel side by side and meet (runs 040-042). Over two seeds it did not drift
-consistently more or less than a chain, so `--tell 3` is not planned.
+`town --tell 2` passed each reading to the next two people, so that versions
+travelled side by side and met (runs 040-042). Over two seeds it did not drift
+consistently more or less than a chain.
 
-`--firsthand 4` lets four people spread along the list hear the original second
+`--firsthand 4` let four people spread along the list hear the original second
 rumor (runs 043 and 044). It carried the rumor to the end on one seed of two,
 and the first story absorbed it either way.
 
@@ -143,15 +143,13 @@ and the first story absorbed it either way.
 but ties it to a cause from what they already know.
 
 `fade` (runs 048 and 051) found that the news wears away down a chain.
-`fade --separate` (runs 049 and 050) keeps the closure but drifts much less, so
-it stays an option.
+`fade --separate` (runs 049 and 050) kept the closure but drifted much less.
 
-`fade --reasons-only` (runs 052 and 053) loses the news faster and turns the
+`fade --reasons-only` (runs 052 and 053) lost the news faster and turned the
 stories towards plots.
 
-`fade --one-fact` (runs 054 and 055) keeps a lone rumor's closure much longer
-but drifts less, so it stays an option. After the first rumor the two seeds
-disagree.
+`fade --one-fact` (runs 054 and 055) kept a lone rumor's closure much longer
+but drifted less. After the first rumor the two seeds disagreed.
 
 `card` (runs 056 and 057) keeps the closure and reads well, but piles up little,
 and `sharpen` is lost because each person rates the card afresh.
@@ -163,7 +161,8 @@ lasts and the rumor escalates down a chain.
 pile up, though most chains still end on one.
 
 **Next:** not chosen. The stray `</think>` seen in run 061 is fixed separately
-([PR #34](https://github.com/areeves/rumor-mill/pull/34)).
+([PR #34](https://github.com/areeves/rumor-mill/pull/34)). `run` and `fade` were
+left for a later cleanup (see Removed, below).
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
@@ -180,6 +179,27 @@ After the chain produces reliably good rumors, the fuller town version:
 Related ideas not being pursued yet: a simulated town newspaper, an invented
 language's history, an in-world encyclopedia with rival scholars, a solvable
 mystery generator, translation refinement by pairwise voting.
+
+## Removed
+
+Finished experiments were taken out to keep the code small. Their runs and
+findings are kept. Commit `ec47e97` is the last one with the code, for example
+`git show ec47e97:src/rumor_mill/mix.py`.
+
+- `mix`: answered. The model did not muddle two events (runs 022-023).
+- `absorb`: answered. The news mostly survives a first hearing (run 047).
+- `town --no-background`: the control runs are recorded.
+- `town --chain` and `--tell`: `card` passes rumors on now, and telling two made
+  no consistent difference (runs 040-042).
+- `town --firsthand`: kept the second rumor alive on one seed of two (runs
+  043-044).
+- `town --interest` and `stakes`: the model nearly always judged two versions to
+  conflict (runs 045-046).
+- `fade --separate`, `--reasons-only` and `--one-fact`: less drift, a lost story
+  and mixed results (runs 049-055).
+
+The embedding model (`fastembed`) went with them. A queued run that used any of
+these is skipped by `work`.
 
 ## What we have learned about this model
 
@@ -216,8 +236,8 @@ mystery generator, translation refinement by pairwise voting.
 docker compose run --rm cli                     # run the default experiment
 docker compose run --rm cli run --length 5 -v   # short chain, show dialogue
 docker compose run --rm cli show                # replay latest run
-docker compose run --rm cli mix                 # probe: 10 listeners hear two events
-docker compose run --rm cli town [--tell N] [--firsthand N]  # news against what people know
+docker compose run --rm cli town                # news against what people know
+docker compose run --rm cli fade                # probe: where in a chain is news lost?
 docker compose run --rm cli card                # probe: a rumor passed on as slots
 docker compose run --rm cli work                # carry on unfinished runs
 docker compose down                             # stop the model server
@@ -231,19 +251,16 @@ pip install -e '.[dev]' && pytest               # tests (fake LLM, no server)
 
 | File in `src/rumor_mill/` | Role |
 | --- | --- |
-| `cli.py` | Typer commands `run`, `show`, `mix`, `town`, `absorb`, `fade`, `card`, `stakes`, `init`, `work` and `status` |
+| `cli.py` | Typer commands `run`, `show`, `town`, `fade`, `card`, `init`, `work` and `status` |
 | `config.py` | `RUMOR_*` environment settings |
 | `scenario.py` | Load a scenario file |
-| `models.py` | `Scenario`, `Character`, `Version`, and the `mix` probe's models |
-| `prompts.py` | `tell`, `recall`, `mix`, town and card prompts |
+| `models.py` | `Scenario`, `Character`, `Version`, and the town and card models |
+| `prompts.py` | `tell`, `recall`, town and card prompts |
 | `simulation.py` | Hop loop; a listener's newest memory replaces the old |
 | `topology.py` | Speaker/listener pairs (only `chain` so far) |
-| `mix.py` | Probe: does one listener muddle two events? Saves to `runs/mix/` |
 | `town.py` | News read against each person's memory. Saves to `runs/town/` |
-| `absorb.py` | Probe: does the first rumor swallow the second? Saves to `runs/absorb/` |
 | `fade.py` | Probe: where in a chain is the second rumor lost? Saves to `runs/fade/` |
 | `card.py` | Probe: the second rumor as a card of slots, changed by code. Saves to `runs/card/` |
-| `interest.py` | `town --interest`: stake (embeddings) times ambiguity (model) sets reach |
 | `noise.py` | Word-dropping mishearing, Jaccard overlap metric |
 | `llm.py` | API client, output cleanup, retry on empty |
 | `store.py` | A run's folder: `meta.json`, `calls.jsonl`, `status.json`, `run.log`, results |
