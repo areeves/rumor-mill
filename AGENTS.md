@@ -162,8 +162,8 @@ lasts and the rumor escalates down a chain.
 `card` version 4 (runs 060 and 061) has no first person left, and reasons do
 pile up, though most chains still end on one.
 
-**Next:** have `clean` in `llm.py` handle a `</think>` with no opening tag, which
-let a repeated sentence through in run 061.
+**Next:** not chosen. The stray `</think>` seen in run 061 is fixed separately
+([PR #34](https://github.com/areeves/rumor-mill/pull/34)).
 
 5. Try a base or lightly tuned model. (A higher mishear rate is done: 0.15.)
 
